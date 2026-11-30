@@ -87,7 +87,7 @@
                                             <button type="button" class="btn-ghost btn-sm" @click="edit = false">Cancel</button>
                                         </div>
                                     </form>
-                                    <form method="POST" action="{{ route('tentative.activities.destroy', [$program, $activity]) }}" class="mt-2" onsubmit="return confirm('Delete this activity?')">
+                                    <form method="POST" action="{{ route('tentative.activities.destroy', [$program, $activity]) }}" class="mt-2" onsubmit="return confirm('Delete this activity permanently?')">
                                         @csrf @method('DELETE')
                                         <button class="btn-ghost btn-sm text-red-600"><x-icon name="trash" class="size-4" /> Delete activity</button>
                                     </form>

@@ -22,7 +22,7 @@ class RollCall extends Model
 
     public function issuer(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'issued_by')->withTrashed();
+        return $this->belongsTo(User::class, 'issued_by');
     }
 
     public function responses(): HasMany

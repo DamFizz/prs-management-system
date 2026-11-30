@@ -37,6 +37,7 @@ Route::get('/', fn () => redirect()->route(auth()->check() ? 'dashboard' : 'logi
 // ---- Public / machine endpoints -------------------------------------------------------------
 Route::post('/telegram/webhook', [TelegramController::class, 'webhook'])->middleware('throttle:120,1')->name('telegram.webhook');
 Route::post('/billplz/callback', [PaymentController::class, 'billplzCallback'])->middleware('throttle:120,1')->name('payments.billplz.callback');
+Route::post('/toyyibpay/callback', [PaymentController::class, 'toyyibpayCallback'])->middleware('throttle:120,1')->name('payments.toyyibpay.callback');
 Route::match(['get', 'post'], '/cron/tick', CronController::class)->middleware('throttle:30,1')->name('cron.tick');
 
 // ---- Fingerprint / Face ID login (WebAuthn passkeys) ----------------------------------------
@@ -78,6 +79,7 @@ Route::middleware('auth')->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
 
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::get('/notifications/live', [NotificationController::class, 'live'])->middleware('throttle:120,1')->name('notifications.live');
     Route::post('/notifications/read-all', [NotificationController::class, 'readAll'])->name('notifications.read-all');
     Route::get('/notifications/{id}/open', [NotificationController::class, 'open'])->name('notifications.open');
     Route::post('/push-subscriptions', [PushSubscriptionController::class, 'store'])->middleware('throttle:20,1')->name('push.store');
@@ -160,6 +162,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/payments/categories/{category}/qr', [PaymentController::class, 'qr'])->name('payments.qr');
     Route::get('/payments/submissions/{submission}/receipt', [PaymentController::class, 'receipt'])->name('payments.receipt');
     Route::get('/payments/billplz/return', [PaymentController::class, 'billplzReturn'])->name('payments.billplz.return');
+    Route::get('/payments/toyyibpay/return', [PaymentController::class, 'toyyibpayReturn'])->name('payments.toyyibpay.return');
     Route::middleware('permission:payments.submit')->group(function () {
         Route::get('/payments', [PaymentController::class, 'index'])->name('payments.index');
         Route::get('/payments/{category}', [PaymentController::class, 'show'])->name('payments.show');
@@ -184,6 +187,7 @@ Route::middleware('auth')->group(function () {
             Route::put('/list/{entry}/account', [RosterController::class, 'link'])->name('roster.link');
             Route::delete('/list/{entry}', [RosterController::class, 'destroy'])->name('roster.destroy');
             Route::delete('/categories/{category}', [CategoryController::class, 'destroy'])->name('categories.destroy');
+            Route::delete('/submissions/{submission}', [FinanceController::class, 'destroy'])->name('submissions.destroy');
             Route::get('/export', [FinanceController::class, 'export'])->name('export');
         });
 
@@ -217,7 +221,6 @@ Route::middleware('auth')->group(function () {
         Route::post('/members/{member}/status', [MemberController::class, 'status'])->name('members.status');
         Route::post('/members/{member}/reset-password', [MemberController::class, 'resetPassword'])->name('members.reset-password');
         Route::delete('/members/{member}', [MemberController::class, 'destroy'])->name('members.destroy');
-        Route::post('/members/{member}/restore', [MemberController::class, 'restore'])->withTrashed()->name('members.restore');
     });
     Route::middleware('permission:users.view|users.manage')->group(function () {
         Route::get('/members/check', [RegistrationCheckController::class, 'create'])->name('members.check');
@@ -240,8 +243,18 @@ Route::middleware('auth')->group(function () {
             Route::get('/settings', [SettingsController::class, 'index'])->name('settings.index');
             Route::put('/settings', [SettingsController::class, 'update'])->name('settings.update');
             Route::put('/settings/notifications', [SettingsController::class, 'notifications'])->name('settings.notifications');
-            Route::post('/settings/telegram/webhook', [SettingsController::class, 'telegramWebhook'])->name('settings.telegram-webhook');
+            Route::put('/settings/toyyibpay', [SettingsController::class, 'toyyibpay'])->middleware('throttle:10,1')->name('settings.toyyibpay');
+            Route::delete('/settings/toyyibpay', [SettingsController::class, 'toyyibpayOff'])->name('settings.toyyibpay-off');
+            Route::put('/settings/billplz', [SettingsController::class, 'billplz'])->middleware('throttle:10,1')->name('settings.billplz');
+            Route::delete('/settings/billplz', [SettingsController::class, 'billplzOff'])->name('settings.billplz-off');
+            Route::put('/settings/telegram', [SettingsController::class, 'telegram'])->middleware('throttle:10,1')->name('settings.telegram');
+            Route::delete('/settings/telegram', [SettingsController::class, 'telegramOff'])->name('settings.telegram-off');
+            Route::post('/settings/telegram/webhook', [SettingsController::class, 'telegramReconnect'])->name('settings.telegram-webhook');
             Route::post('/settings/telegram/test', [SettingsController::class, 'telegramTest'])->name('settings.telegram-test');
+            Route::put('/settings/mail', [SettingsController::class, 'mail'])->middleware('throttle:5,1')->name('settings.mail');
+            Route::delete('/settings/mail', [SettingsController::class, 'mailOff'])->name('settings.mail-off');
+            Route::post('/settings/push', [SettingsController::class, 'push'])->name('settings.push');
+            Route::post('/settings/cron', [SettingsController::class, 'cronReset'])->name('settings.cron');
         });
         Route::get('/audit-logs', [AuditLogController::class, 'index'])->middleware('permission:audit.view')->name('audit-logs.index');
     });

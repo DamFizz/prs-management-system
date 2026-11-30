@@ -142,14 +142,14 @@ TXT;
     public function test_finance_links_a_differently_spelled_name_to_an_account(): void
     {
         $category = PaymentCategory::create(['name' => 'Yuran', 'amount' => 20, 'is_active' => true]);
-        $entry = PaymentRosterEntry::create(['category_id' => $category->id, 'name' => 'Adam Nizariff', 'name_key' => 'ADAM NIZARIFF', 'status' => 'unpaid']);
-        $account = $this->makeUser('mt', [], ['name' => 'Nizarif Adam']);
+        $entry = PaymentRosterEntry::create(['category_id' => $category->id, 'name' => 'Amir Naufall', 'name_key' => 'AMIR NAUFALL', 'status' => 'unpaid']);
+        $account = $this->makeUser('mt', [], ['name' => 'Naufal Amir']);
         $other = $this->makeUser('facilitator', [], ['name' => 'Siti Aminah']);
         $mt = $this->makeUser('mt');
 
         // The picker suggests the look-alike account first.
         $this->assertSame($account->id, $entry->suggestedAccounts(collect([$other, $account]))->first()?->id);
-        $this->actingAs($mt)->get(route('finance.roster.index', [$category, 'account' => 'none']))->assertOk()->assertSee('Adam Nizariff')->assertSee('Looks similar');
+        $this->actingAs($mt)->get(route('finance.roster.index', [$category, 'account' => 'none']))->assertOk()->assertSee('Amir Naufall')->assertSee('Looks similar');
 
         // An approved payment they already made counts once linked.
         $file = StoredFile::create(['original_name' => 'r.png', 'mime' => 'image/png', 'size' => 1, 'data' => base64_encode('x')]);
@@ -159,7 +159,7 @@ TXT;
         $this->assertSame('paid', $entry->fresh()->status);
 
         // One account can't be linked to two lines on the same list.
-        $second = PaymentRosterEntry::create(['category_id' => $category->id, 'name' => 'Nizarif', 'name_key' => 'NIZARIF', 'status' => 'unpaid']);
+        $second = PaymentRosterEntry::create(['category_id' => $category->id, 'name' => 'Naufal', 'name_key' => 'NAUFAL', 'status' => 'unpaid']);
         $this->actingAs($mt)->put(route('finance.roster.link', $second), ['user_id' => $account->id])->assertSessionHas('error');
 
         $this->actingAs($mt)->put(route('finance.roster.link', $entry), ['user_id' => null])->assertSessionHas('success');

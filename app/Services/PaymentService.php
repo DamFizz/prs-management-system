@@ -6,11 +6,13 @@ use App\Models\AuditLog;
 use App\Models\PaymentCategory;
 use App\Models\PaymentCheckout;
 use App\Models\PaymentSubmission;
+use App\Models\Setting;
 use App\Models\StoredFile;
 use App\Models\User;
 use App\Notifications\PaymentReviewed;
 use App\Notifications\PaymentStatusChanged;
 use App\Notifications\PaymentSubmitted;
+use App\Services\Payments\Gateways;
 use App\Support\Notifier;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
@@ -21,7 +23,7 @@ class PaymentService
 {
     public function __construct(
         private readonly PaymentRosterService $roster,
-        private readonly BillplzService $billplz,
+        private readonly Gateways $gateways,
     ) {}
 
     /**
@@ -117,8 +119,8 @@ class PaymentService
     }
 
     /**
-     * Start an online payment (Billplz) for exactly what is owed and return where to send the
-     * payer. An unfinished bill for the same amount is reused, so pressing the button twice doesn't
+     * Start an online payment (ToyyibPay or Billplz) for exactly what is owed and return where to
+     * send the payer. An unfinished bill for the same amount is reused, so pressing the button twice doesn't
      * create two bills.
      *
      * @param  array<int, array<string, mixed>>  $items
@@ -126,10 +128,20 @@ class PaymentService
     public function startOnline(User $user, PaymentCategory $category, array $items = []): string
     {
         $quote = $this->quote($user, $category, $items, 'online');
+        $gateway = $this->gateways->active();
 
-        $open = PaymentCheckout::where('user_id', $user->id)->where('category_id', $category->id)
+        if (! $gateway) {
+            throw ValidationException::withMessages(['online' => 'Online payment is not set up.']);
+        }
+
+        // Reuse a recent unfinished bill (pressing the button twice), but never one made before the
+        // payment settings last changed — it would not show new options such as DuitNow QR.
+        $settingsChanged = Setting::query()->whereLike('key', 'int.'.$gateway->key().'.%')->max('updated_at');
+        $open = PaymentCheckout::where('user_id', $user->id)->where('category_id', $category->id)->where('gateway', $gateway->key())
             ->where('status', PaymentCheckout::OPEN)->where('amount', $quote['amount'])
-            ->where('created_at', '>', now()->subDay())->whereNotNull('bill_url')->latest()->first();
+            ->where('created_at', '>', now()->subMinutes(30))
+            ->when($settingsChanged, fn ($q) => $q->where('created_at', '>', $settingsChanged))
+            ->whereNotNull('bill_url')->latest()->first();
 
         if ($open && $open->items == $quote['items']) {
             return $open->bill_url;
@@ -137,19 +149,17 @@ class PaymentService
 
         $checkout = PaymentCheckout::create([
             'user_id' => $user->id, 'category_id' => $category->id,
-            'amount' => $quote['amount'], 'items' => $quote['items'],
+            'amount' => $quote['amount'], 'items' => $quote['items'], 'gateway' => $gateway->key(),
         ]);
 
         $summary = $quote['items'] ? collect($quote['items'])->map(fn ($i) => $i['label'].((int) $i['qty'] > 1 ? ' x'.$i['qty'] : ''))->implode(', ') : null;
 
         try {
-            $bill = $this->billplz->createBill(
+            $bill = $gateway->openBill(
                 (int) round($quote['amount'] * 100),
-                $user->name,
-                $user->email,
+                $user,
+                'PRS '.$category->name,
                 'PRS: '.$category->name.($summary ? ' ('.$summary.')' : ''),
-                route('payments.billplz.callback'),
-                route('payments.billplz.return'),
                 'C'.$checkout->id,
             );
         } catch (\RuntimeException $e) {
@@ -159,18 +169,20 @@ class PaymentService
         }
 
         $checkout->update(['bill_id' => $bill['id'], 'bill_url' => $bill['url']]);
-        AuditLog::record('online_payment_started', 'finance', "{$user->name} started an online payment of RM {$checkout->amount} for {$category->name} (Billplz {$bill['id']})");
+        AuditLog::record('online_payment_started', 'finance', "{$user->name} started an online payment of RM {$checkout->amount} for {$category->name} ({$gateway->label()} {$bill['id']})");
 
         return $bill['url'];
     }
 
     /**
-     * Billplz says a bill changed. Look the bill up with Billplz itself and, if it is really paid
-     * for the right amount, record the payment as Approved — once, however often we are told.
+     * The provider says a bill changed. Look the bill up with the provider itself and, if it is
+     * really paid in full, record the payment as Approved — once, however often we are told.
      */
-    public function confirmOnline(string $billId): ?PaymentCheckout
+    public function confirmOnline(string $billId, ?string $gatewayKey = null): ?PaymentCheckout
     {
-        $checkout = PaymentCheckout::where('bill_id', $billId)->first();
+        $checkout = PaymentCheckout::where('bill_id', $billId)
+            ->when($gatewayKey, fn ($q) => $q->where('gateway', $gatewayKey))
+            ->first();
 
         if (! $checkout) {
             return null;
@@ -180,13 +192,17 @@ class PaymentService
             return $checkout;
         }
 
-        $bill = $this->billplz->getBill($billId);
+        $gateway = $this->gateways->for($checkout->gateway);
+        $bill = $gateway?->fetchBill($billId);
 
-        if (! $bill || ! $bill['paid'] || $bill['amount'] !== (int) round((float) $checkout->amount * 100)) {
+        // Paid, and for at least the amount owed (a bank fee paid by the payer may be added on top).
+        if (! $bill || ! $bill['paid'] || $bill['amount'] < (int) round((float) $checkout->amount * 100)) {
             return $checkout;
         }
 
-        $submission = DB::transaction(function () use ($checkout, $bill) {
+        $label = $gateway->label();
+
+        $submission = DB::transaction(function () use ($checkout, $bill, $label) {
             $locked = PaymentCheckout::whereKey($checkout->id)->lockForUpdate()->first();
 
             if ($locked->status === PaymentCheckout::PAID) {
@@ -198,14 +214,14 @@ class PaymentService
                 'category_id' => $locked->category_id,
                 'amount' => $locked->amount,
                 'items' => $locked->items,
-                'reference' => 'Billplz '.$bill['id'],
-                'method' => PaymentSubmission::METHOD_ONLINE,
+                'reference' => $label.' '.$bill['id'],
+                'method' => $locked->gateway,
                 'submitted_at' => now(),
                 'status' => PaymentSubmission::APPROVED,
                 'verified_at' => now(),
-                // Confirmed by the bank through Billplz: only an admin can overturn it.
+                // Confirmed by the bank through the provider: only an admin can overturn it.
                 'verifier_level' => 100,
-                'internal_remarks' => 'Paid online through Billplz (bill '.$bill['id'].').',
+                'internal_remarks' => 'Paid online through '.$label.' (bill '.$bill['id'].').',
             ]);
 
             $locked->update(['status' => PaymentCheckout::PAID, 'submission_id' => $submission->id, 'paid_at' => now()]);
@@ -218,12 +234,35 @@ class PaymentService
         if ($submission) {
             $submission->load('user', 'category');
             $this->roster->recordApproved($submission);
-            AuditLog::record('payment_online_paid', 'finance', "{$submission->user->name} paid RM {$submission->amount} online for {$submission->category->name} (Billplz {$bill['id']})", null, $submission->user_id);
+            AuditLog::record('payment_online_paid', 'finance', "{$submission->user->name} paid RM {$submission->amount} online for {$submission->category->name} ({$label} {$bill['id']})", null, $submission->user_id);
             Notifier::send($submission->user, new PaymentStatusChanged($submission));
             Notifier::send($this->financeTeam(), new PaymentReviewed($submission));
         }
 
         return $checkout;
+    }
+
+    /**
+     * Ask the provider again about unfinished online payments: the payer may have paid (e.g. by
+     * DuitNow QR in their banking app) without coming back, while the free server was asleep for
+     * the callback. Returns true when something was approved.
+     */
+    public function recheckOpen(?User $user = null, ?PaymentCategory $category = null, int $limit = 10): bool
+    {
+        $approved = false;
+
+        PaymentCheckout::where('status', PaymentCheckout::OPEN)->whereNotNull('bill_id')
+            ->where('created_at', '>', now()->subDays(3))
+            ->when($user, fn ($q) => $q->where('user_id', $user->id))
+            ->when($category, fn ($q) => $q->where('category_id', $category->id))
+            ->when(! $user, fn ($q) => $q->where('created_at', '<', now()->subMinutes(2)))
+            ->latest()->limit($limit)->get()
+            ->each(function (PaymentCheckout $checkout) use (&$approved) {
+                $after = $this->confirmOnline($checkout->bill_id, $checkout->gateway);
+                $approved = $approved || $after?->status === PaymentCheckout::PAID;
+            });
+
+        return $approved;
     }
 
     /**

@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use App\Models\User;
+use App\Services\Payments\PaymentGateway;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Facades\Http;
 use RuntimeException;
@@ -14,8 +16,30 @@ use RuntimeException;
  * fetched again from Billplz with our secret API key before anything is marked as paid, so a
  * forged request can never approve a payment.
  */
-class BillplzService
+class BillplzService implements PaymentGateway
 {
+    public function key(): string
+    {
+        return 'billplz';
+    }
+
+    public function label(): string
+    {
+        return 'Billplz';
+    }
+
+    public function openBill(int $cents, User $payer, string $title, string $description, string $reference): array
+    {
+        return $this->createBill($cents, $payer->name, $payer->email, $description, route('payments.billplz.callback'), route('payments.billplz.return'), $reference);
+    }
+
+    public function fetchBill(string $id): ?array
+    {
+        $bill = $this->getBill($id);
+
+        return $bill ? ['id' => $bill['id'], 'paid' => $bill['paid'], 'amount' => $bill['amount']] : null;
+    }
+
     public function isConfigured(): bool
     {
         return filled(config('services.billplz.key')) && filled(config('services.billplz.collection_id'));
@@ -63,6 +87,29 @@ class BillplzService
         }
 
         return ['id' => (string) $response->json('id'), 'url' => (string) $response->json('url')];
+    }
+
+    /**
+     * Check keys before saving them: 'ok', 'key' (wrong API key), 'collection' (wrong collection
+     * ID) or 'offline' (Billplz could not be reached).
+     */
+    public function check(string $key, string $collectionId, bool $sandbox): string
+    {
+        $base = $sandbox ? 'https://www.billplz-sandbox.com/api/v3' : 'https://www.billplz.com/api/v3';
+
+        try {
+            $response = Http::acceptJson()->timeout(15)->withBasicAuth($key, '')
+                ->get($base.'/collections/'.rawurlencode($collectionId));
+        } catch (\Throwable) {
+            return 'offline';
+        }
+
+        return match (true) {
+            $response->successful() => 'ok',
+            $response->status() === 401 => 'key',
+            in_array($response->status(), [403, 404, 422], true) => 'collection',
+            default => 'offline',
+        };
     }
 
     /**

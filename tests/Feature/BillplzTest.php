@@ -81,7 +81,7 @@ class BillplzTest extends TestCase
         $this->assertSame('paid', PaymentRosterEntry::where('user_id', $facilitator->id)->value('status'));
 
         $this->actingAs($facilitator)->get(route('payments.index'))->assertSee('Paid online');
-        $this->actingAs($this->makeUser('teacher'))->get(route('finance.submissions.show', $submission))->assertOk()->assertSee('Paid through Billplz');
+        $this->actingAs($this->makeUser('teacher'))->get(route('finance.submissions.show', $submission))->assertOk()->assertSee('Paid online through Billplz');
     }
 
     public function test_forged_or_unpaid_notices_never_approve(): void

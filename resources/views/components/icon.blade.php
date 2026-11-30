@@ -47,4 +47,4 @@
         'file' => '<path d="M6 3h8l5 5v13H6Z"/><path d="M14 3v5h5"/>',
     ];
 @endphp
-<svg {{ $attributes->merge(['class' => $class]) }} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{!! $paths[$name] ?? $paths['info'] !!}</svg>
+<svg {{ $attributes->merge(['class' => 'shrink-0 '.$class]) }} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{!! $paths[$name] ?? $paths['info'] !!}</svg>

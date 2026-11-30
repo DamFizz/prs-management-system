@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\AuditLog;
 use App\Models\User;
+use App\Services\DataEraser;
 use App\Support\Access;
 use App\Support\NameMatch;
 use Illuminate\Http\RedirectResponse;
@@ -18,13 +19,11 @@ class MemberController extends Controller
     public function index(Request $request): View
     {
         $status = $request->query('status');
-        $showDeleted = $status === 'deleted' && $request->user()->can('users.manage');
 
         $members = User::query()
             ->with('roles')
-            ->when($showDeleted, fn ($q) => $q->onlyTrashed())
             ->when($request->query('role'), fn ($q, $role) => $q->role($role))
-            ->when($status && $status !== 'deleted', fn ($q) => $q->where('status', $status))
+            ->when($status, fn ($q) => $q->where('status', $status))
             ->when($request->query('q'), fn ($q, $term) => $q->where(fn ($w) => $w->whereLike('name', "%{$term}%")->orWhereLike('email', "%{$term}%")))
             ->orderBy('name')
             ->paginate(25)
@@ -35,8 +34,6 @@ class MemberController extends Controller
             'canManage' => $request->user()->can('users.manage'),
             'counts' => collect(Access::roles())->mapWithKeys(fn ($r, $role) => [$role => User::role($role)->count()]),
             'pendingCount' => User::where('status', User::STATUS_PENDING)->count(),
-            'deletedCount' => User::onlyTrashed()->count(),
-            'showDeleted' => $showDeleted,
             'duplicateCount' => $request->user()->can('users.manage') ? NameMatch::duplicateGroups()->count() : 0,
         ]);
     }
@@ -166,7 +163,7 @@ class MemberController extends Controller
 
     /**
      * Deletes the account but keeps its attendance and payment history (soft delete).
-     * The email is released so the person can register again, and it can be restored later.
+     * Permanent: the account and everything that belongs to it is erased.
      */
     public function destroy(Request $request, User $member): RedirectResponse
     {
@@ -183,7 +180,7 @@ class MemberController extends Controller
         $fromList = str_contains((string) parse_url((string) $previous, PHP_URL_PATH), '/members');
         $target = $fromList && ! $fromOwnPage ? back() : redirect()->route('members.index');
 
-        return $target->with('success', "{$member->name}'s account was deleted. Their attendance and payment history is kept, and the account can be restored from the Deleted filter.");
+        return $target->with('success', "{$member->name}'s account was deleted permanently.");
     }
 
     /**
@@ -228,39 +225,12 @@ class MemberController extends Controller
         $name = $member->name;
         $email = $member->email;
 
-        $member->telegramLink()?->delete();
-        $member->pushSubscriptions()->delete();
-        $member->forceFill([
-            'email' => self::DELETED_PREFIX.$member->id.'-'.now()->timestamp.'__'.$email,
-            'remember_token' => null,
-        ])->save();
-        $member->delete();
+        app(DataEraser::class)->deleteUser($member);
 
-        AuditLog::record('user_deleted', 'members', "{$editor->name} deleted the account of {$name} ({$email})");
+        AuditLog::record('user_deleted', 'members', "{$editor->name} permanently deleted the account of {$name} ({$email})");
 
         return null;
     }
-
-    public function restore(Request $request, User $member): RedirectResponse
-    {
-        abort_unless($member->trashed(), 404);
-        abort_if($member->level() > $request->user()->level(), 403, 'You cannot restore an account ranked above yours.');
-
-        $original = str_contains($member->email, '__') ? substr($member->email, strpos($member->email, '__') + 2) : $member->email;
-
-        if (User::where('email', $original)->exists()) {
-            return back()->with('error', "Cannot restore: someone has registered again with {$original}. Change or delete that account first.");
-        }
-
-        $member->restore();
-        $member->forceFill(['email' => $original])->save();
-
-        AuditLog::record('user_restored', 'members', "{$request->user()->name} restored the account of {$member->name}");
-
-        return redirect()->route('members.show', $member)->with('success', "{$member->name}'s account was restored.");
-    }
-
-    public const DELETED_PREFIX = 'deleted-';
 
     /**
      * Nobody can act on an account ranked above them, hand out a role above their own, grant a

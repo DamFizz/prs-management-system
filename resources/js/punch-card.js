@@ -1,4 +1,4 @@
-import { post, request, distance, HttpError } from './http';
+import { post, request, distance, outsideOutline, HttpError } from './http';
 
 const QUEUE_KEY = 'prs.pending-readings';
 const MAX_QUEUE = 60;
@@ -57,6 +57,8 @@ export function registerPunchCard(Alpine) {
         },
         get distanceToHall() {
             if (!this.fix || !this.session) return null;
+            // Drawn hall outline: metres outside it (0 inside). Circle: metres from the centre.
+            if (this.session.boundary) return Math.round(outsideOutline(this.session.boundary, this.fix.latitude, this.fix.longitude));
             return Math.round(distance(this.fix.latitude, this.fix.longitude, this.session.latitude, this.session.longitude));
         },
         get insideNow() {

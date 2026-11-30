@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Finance;
 
 use App\Http\Controllers\Controller;
+use App\Models\AuditLog;
 use App\Models\PaymentCategory;
 use App\Models\PaymentSubmission;
+use App\Services\DataEraser;
 use App\Services\PaymentService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -56,6 +58,23 @@ class FinanceController extends Controller
         $this->payments->review($submission, $request->user(), $data['decision'], $data['rejection_reason'] ?? null, $data['internal_remarks'] ?? null);
 
         return redirect()->route('finance.index', ['status' => 'pending'])->with('success', 'Payment '.$data['decision'].'.');
+    }
+
+    /**
+     * Delete a submission for good (wrong upload, test, duplicate). Its receipt goes too.
+     */
+    public function destroy(Request $request, PaymentSubmission $submission): RedirectResponse
+    {
+        $user = $request->user();
+        if ($submission->status !== PaymentSubmission::PENDING && (int) $submission->verifier_level > $user->level()) {
+            return back()->withErrors(['delete' => 'This payment was verified by '.($submission->verifier?->name ?? 'a higher-level user').'. Only someone of the same or higher level can delete it.']);
+        }
+
+        $label = $submission->user?->name.' — '.$submission->category?->name.' (RM '.number_format((float) $submission->amount, 2).', '.$submission->status.')';
+        app(DataEraser::class)->deleteSubmission($submission);
+        AuditLog::record('payment_deleted', 'finance', 'Permanently deleted payment '.$label);
+
+        return redirect()->route('finance.index')->with('success', 'Payment deleted permanently.');
     }
 
     public function remarks(Request $request, PaymentSubmission $submission): RedirectResponse

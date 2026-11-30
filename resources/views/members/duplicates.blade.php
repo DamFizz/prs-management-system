@@ -1,5 +1,5 @@
 <x-layouts.app title="Duplicate accounts">
-    <x-page-header title="Registered more than once" subtitle="Accounts with the same name. Keep the one the person actually uses (usually the one they last logged in with) and delete the extras — deleted accounts keep their history and can be restored." :back="route('members.index')" />
+    <x-page-header title="Registered more than once" subtitle="Accounts with the same name. Keep the one the person actually uses (usually the one they last logged in with) and delete the extras. Deleting is permanent." :back="route('members.index')" />
 
     @if ($groups->isEmpty())
         <div class="card"><x-empty icon="check" title="No duplicates" text="Nobody seems to have registered twice." /></div>
@@ -22,7 +22,7 @@
                                 <div class="flex items-center gap-2">
                                     <a href="{{ route('members.show', $u) }}" class="btn-ghost btn-sm">View</a>
                                     @if (! $u->is(auth()->user()) && $u->level() <= auth()->user()->level())
-                                        <form method="POST" action="{{ route('members.destroy', $u) }}" onsubmit="return confirm('Delete this extra account ({{ addslashes($u->email) }})? Its history is kept and it can be restored.')">
+                                        <form method="POST" action="{{ route('members.destroy', $u) }}" onsubmit="return confirm('Delete this extra account ({{ addslashes($u->email) }})? This is permanent and cannot be undone.')">
                                             @csrf @method('DELETE')
                                             <button class="btn-ghost btn-sm text-red-600"><x-icon name="trash" class="size-4" /> Delete</button>
                                         </form>

@@ -14,7 +14,7 @@
             @if (! $submission->receipt)
                 <div class="flex flex-col items-center gap-2 px-5 py-12 text-center">
                     <span class="grid size-12 place-items-center rounded-full bg-emerald-50 text-emerald-700"><x-icon name="check" class="size-6" /></span>
-                    <p class="font-medium text-ink">Paid through Billplz (FPX / DuitNow)</p>
+                    <p class="font-medium text-ink">Paid online through {{ $submission->gatewayLabel() }}</p>
                     <p class="max-w-sm text-sm text-muted">The bank confirmed this payment, so it was approved automatically. No receipt is needed. Reference: {{ $submission->reference }}</p>
                 </div>
             @elseif ($submission->receipt->isImage())
@@ -76,6 +76,15 @@
                 @endif
             @elseif ($submission->internal_remarks)
                 <div class="card card-body text-sm"><p class="stat-label mb-1">Internal remarks</p>{{ $submission->internal_remarks }}</div>
+            @endif
+
+            @if (auth()->user()->can('payments.manage') && ! $lockedByRank)
+                <form method="POST" action="{{ route('finance.submissions.destroy', $submission) }}"
+                      onsubmit="return confirm('Delete this payment permanently? The receipt is erased too and it cannot be undone.{{ $submission->status === 'approved' ? ' It will no longer count as paid.' : '' }}')">
+                    @csrf @method('DELETE')
+                    <button class="btn-danger w-full"><x-icon name="trash" class="size-4" /> Delete this payment</button>
+                    <p class="mt-1.5 text-center text-xs text-muted">For a wrong upload, a test or a duplicate.{{ $submission->status === 'approved' ? ' The person will show as not paid again.' : '' }}</p>
+                </form>
             @endif
 
             @if ($history->isNotEmpty())

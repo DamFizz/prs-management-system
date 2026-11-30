@@ -14,7 +14,7 @@
 
     <div class="card">
         <form class="flex flex-col gap-3 border-b border-line p-4 lg:flex-row lg:items-center">
-            <div class="-mx-1 flex gap-1 overflow-x-auto whitespace-nowrap px-1">
+            <div class="flex flex-wrap gap-1">
                 <a href="{{ route('finance.roster.index', [$category] + request()->except('status')) }}" class="tab {{ ! $status ? 'tab-active' : '' }}">All</a>
                 @foreach (\App\Models\PaymentRosterEntry::STATUSES as $key => $s)
                     <a href="{{ route('finance.roster.index', [$category] + array_merge(request()->except('status'), ['status' => $key])) }}" class="tab {{ $status === $key ? 'tab-active' : '' }}">{{ $s['label'] }}</a>

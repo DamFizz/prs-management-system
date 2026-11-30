@@ -1,7 +1,7 @@
 <x-layouts.app title="Dashboard">
     <div class="mb-6">
         <p class="text-sm text-muted">{{ now()->format('l, j F Y') }}</p>
-        <h1 class="page-title">Hi, {{ \Illuminate\Support\Str::of($user->name)->before(' ') }} 👋</h1>
+        <h1 class="page-title">Hi, {{ $user->name }} 👋</h1>
     </div>
 
     {{-- Attendance: only while a punch card session is active --}}
@@ -14,7 +14,7 @@
             <div class="flex-1">
                 @if (! $record)
                     <p class="font-semibold text-ink">{{ $session->title }} has started</p>
-                    <p class="muted">{{ $session->location->name }} · Clock in when you arrive.</p>
+                    <p class="muted">{{ (($session->location?->name) ?? 'Deleted location') }} · Clock in when you arrive.</p>
                 @elseif ($record->isOpen())
                     <p class="font-semibold text-ink">Clocked in at {{ $record->clock_in_at->format('g:i A') }}</p>
                     <p class="muted">Status: <x-badge :tone="$record->stateTone()">{{ $record->stateLabel() }}</x-badge></p>

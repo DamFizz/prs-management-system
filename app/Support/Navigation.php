@@ -51,8 +51,8 @@ final class Navigation
 
         $attendance = [];
         if ($user->can('attendance.monitor')) {
-            $attendance[] = ['label' => 'Live Monitor', 'route' => 'attendance.monitor', 'active' => 'attendance.monitor', 'icon' => 'radar'];
-            $attendance[] = ['label' => 'Incidents', 'route' => 'attendance.incidents.index', 'active' => 'attendance.incidents.*', 'icon' => 'alert', 'badge' => 'incidents'];
+            $attendance[] = ['label' => 'Attendance Live Monitor', 'route' => 'attendance.monitor', 'active' => 'attendance.monitor', 'icon' => 'radar'];
+            $attendance[] = ['label' => 'Ponteng Alerts', 'route' => 'attendance.incidents.index', 'active' => 'attendance.incidents.*', 'icon' => 'alert', 'badge' => 'incidents'];
             $attendance[] = ['label' => 'Sessions & Records', 'route' => 'attendance.sessions.index', 'active' => 'attendance.sessions.*|attendance.records.*', 'icon' => 'list'];
         }
         if ($user->can('attendance.locations.manage')) {

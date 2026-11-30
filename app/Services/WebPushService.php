@@ -4,8 +4,11 @@ namespace App\Services;
 
 use App\Models\PushSubscription;
 use App\Models\User;
+use App\Support\Integrations;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Minishlink\WebPush\Subscription;
+use Minishlink\WebPush\VAPID;
 use Minishlink\WebPush\WebPush;
 use Throwable;
 
@@ -18,6 +21,32 @@ class WebPushService
     public function isConfigured(): bool
     {
         return filled(config('services.webpush.public_key')) && filled(config('services.webpush.private_key'));
+    }
+
+    /**
+     * The public key phones subscribe with. The key pair is created (once) the first time it is
+     * needed, so phone notifications work without anyone setting anything up.
+     */
+    public function publicKey(): ?string
+    {
+        if (! $this->isConfigured()) {
+            if (Cache::has('prs.push-keygen-failed')) {
+                return null;
+            }
+
+            try {
+                $keys = VAPID::createVapidKeys();
+                Integrations::put('webpush.public_key', $keys['publicKey']);
+                Integrations::put('webpush.private_key', $keys['privateKey']);
+            } catch (Throwable $e) {
+                Log::warning('Could not create push keys: '.$e->getMessage());
+                Cache::put('prs.push-keygen-failed', true, 3600); // don't retry on every page
+
+                return null;
+            }
+        }
+
+        return (string) config('services.webpush.public_key');
     }
 
     /**

@@ -1,4 +1,4 @@
-<x-layouts.app title="Live Monitor">
+<x-layouts.app title="Attendance Live Monitor">
     @if (! $session)
         <x-page-header title="Attendance" subtitle="The punch card is inactive. Activate it when the program starts." />
 
@@ -58,7 +58,7 @@
         @endcan
     @else
         <div x-data="liveMonitor(@js(route('attendance.monitor.data')))">
-            <x-page-header :title="$session->title" :subtitle="$session->location->name.' · started '.$session->started_at->format('g:i A').' by '.($session->starter?->name ?? '—')">
+            <x-page-header :title="$session->title" :subtitle="(($session->location?->name) ?? 'Deleted location').' · started '.$session->started_at->format('g:i A').' by '.($session->starter?->name ?? '—')">
                 <x-slot:actions>
                     @can('attendance.toggle')
                         <form method="POST" action="{{ route('attendance.sessions.roll-call', $session) }}">
@@ -86,6 +86,16 @@
                     </form>
                 </details>
             @endcan
+
+            {{-- Live indicator --}}
+            <div class="mb-4 flex items-center gap-2 text-xs text-muted">
+                <span class="relative flex size-2.5">
+                    <span class="absolute inline-flex size-full rounded-full opacity-70" :class="error ? 'bg-red-400' : 'animate-ping bg-emerald-400'"></span>
+                    <span class="relative inline-flex size-2.5 rounded-full" :class="error ? 'bg-red-500' : 'bg-emerald-500'"></span>
+                </span>
+                <span class="font-semibold" :class="error ? 'text-red-600' : 'text-emerald-700'" x-text="error ? 'Reconnecting…' : 'Live'"></span>
+                <span>· updated <span x-text="data?.updated_at ?? '—'"></span></span>
+            </div>
 
             <template x-if="error"><p class="mb-3 text-sm text-red-600" x-text="error"></p></template>
 
@@ -143,16 +153,14 @@
                 <template x-if="!data"><p class="p-6 text-center text-sm text-muted">Loading…</p></template>
             </div>
 
-            <div class="mt-4 grid gap-4 lg:grid-cols-3">
-                <div class="card card-body lg:col-span-2">
-                    <p class="card-title">Not clocked in (<span x-text="data?.not_in?.length ?? 0"></span>)</p>
-                    <p class="mt-2 text-sm text-muted" x-text="(data?.not_in ?? []).join(', ') || 'Everyone has clocked in.'"></p>
-                </div>
-                <div class="card card-body text-xs text-muted">
-                    <p>Updates every 15 seconds · last <span x-text="data?.updated_at ?? '—'"></span></p>
-                    <p class="mt-2">"Signal lost" means the phone stopped sending location (locked, offline or app closed). It is not counted as ponteng automatically.</p>
-                </div>
+            <div class="card card-body mt-4">
+                <p class="card-title">Not clocked in (<span x-text="data?.not_in?.length ?? 0"></span>)</p>
+                <p class="mt-2 text-sm text-muted" x-text="(data?.not_in ?? []).join(', ') || 'Everyone has clocked in.'"></p>
             </div>
+            <p class="mt-3 flex items-start gap-1.5 px-1 text-xs text-muted">
+                <x-icon name="info" class="mt-px size-3.5" />
+                <span>"Signal lost" = the phone stopped sending its location (locked, offline or closed). It is never counted as ponteng by itself.</span>
+            </p>
         </div>
     @endif
 </x-layouts.app>

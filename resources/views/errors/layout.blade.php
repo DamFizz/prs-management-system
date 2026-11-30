@@ -11,7 +11,6 @@
         .code{font-size:.8rem;font-weight:600;letter-spacing:.15em;color:#b34c91}
         h1{margin:.4rem 0 .6rem;font-size:1.5rem;color:#35145c}
         p{color:#6b6578;font-size:.95rem;line-height:1.5}
-        @media (prefers-color-scheme: dark){body{background:#0e0a14;color:#ece8f3}h1{color:#dcc9f2}p{color:#a39bb2}a{background:#8a57c9!important}}
         a{display:inline-block;margin-top:1.2rem;padding:.6rem 1.1rem;border-radius:.5rem;background:#35145c;color:#fff;text-decoration:none;font-size:.9rem}
     </style>
 </head>

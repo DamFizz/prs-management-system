@@ -15,11 +15,18 @@ use Spatie\Permission\PermissionRegistrar;
 
 class RolePermissionController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
+        $roles = Role::with('permissions')->withCount('users')->get()->sortByDesc(fn (Role $r) => Access::roles()[$r->name]['level'] ?? 0)->values();
+        $editable = $roles->reject(fn (Role $r) => $r->name === Access::ADMIN)->values();
+        $selected = $editable->firstWhere('name', $request->query('role')) ?? $editable->firstWhere('name', Access::TEACHER) ?? $editable->first();
+
         return view('admin.roles', [
-            'roles' => Role::with('permissions')->withCount('users')->get()->sortByDesc(fn (Role $r) => Access::roles()[$r->name]['level'] ?? 0)->values(),
+            'roles' => $roles,
+            'editable' => $editable,
+            'selected' => $selected,
             'groups' => Access::PERMISSIONS,
+            'defaults' => Access::roleDefaults(),
         ]);
     }
 
@@ -51,7 +58,7 @@ class RolePermissionController extends Controller
         Access::flush();
         AuditLog::record('role_created', 'members', "Created role {$data['label']}");
 
-        return back()->with('success', "Role \"{$data['label']}\" created. Tick its permissions below, then assign it to people in Members.");
+        return redirect()->route('admin.roles.index', ['role' => $name])->with('success', "Role \"{$data['label']}\" created. Switch on what it can do, then give it to people in Members.");
     }
 
     public function destroy(Role $role): RedirectResponse
@@ -70,36 +77,36 @@ class RolePermissionController extends Controller
         Access::flush();
         AuditLog::record('role_deleted', 'members', "Deleted role {$label}");
 
-        return back()->with('success', "Role \"{$label}\" deleted.");
+        return redirect()->route('admin.roles.index')->with('success', "Role \"{$label}\" deleted.");
     }
 
     /**
-     * The admin role always keeps every management permission, so nobody can lock the system.
+     * Save one role's permissions. The admin role is never edited, so nobody can lock the system.
+     * "reset" puts the role back to the built-in defaults.
      */
     public function update(Request $request): RedirectResponse
     {
         $data = $request->validate([
+            'role' => ['required', 'string', Rule::exists('roles', 'name'), Rule::notIn([Access::ADMIN])],
             'permissions' => ['array'],
-            'permissions.*' => ['array'],
-            'permissions.*.*' => [Rule::in(Access::allPermissions())],
+            'permissions.*' => [Rule::in(Access::allPermissions())],
+            'reset' => ['nullable', 'boolean'],
         ]);
 
-        foreach (Role::all() as $role) {
-            if ($role->name === Access::ADMIN) {
-                continue;
-            }
+        $role = Role::findByName($data['role']);
+        $defaults = Access::roleDefaults()[$role->name] ?? null;
 
-            $before = $role->permissions->pluck('name')->sort()->values()->all();
-            $after = collect($data['permissions'][$role->name] ?? [])->unique()->sort()->values()->all();
+        $before = $role->permissions->pluck('name')->sort()->values()->all();
+        $after = collect($request->boolean('reset') && $defaults !== null ? $defaults : ($data['permissions'] ?? []))->unique()->sort()->values()->all();
 
-            if ($before !== $after) {
-                $role->syncPermissions($after);
-                AuditLog::record('role_permissions', 'members', 'Changed permissions of role '.Access::roleLabel($role->name), ['before' => $before, 'after' => $after]);
-            }
+        if ($before !== $after) {
+            $role->syncPermissions($after);
+            AuditLog::record('role_permissions', 'members', 'Changed permissions of role '.Access::roleLabel($role->name), ['before' => $before, 'after' => $after]);
         }
 
         app(PermissionRegistrar::class)->forgetCachedPermissions();
 
-        return back()->with('success', 'Role permissions saved.');
+        return redirect()->route('admin.roles.index', ['role' => $role->name])
+            ->with('success', Access::roleLabel($role->name).($request->boolean('reset') ? ' is back to the standard permissions.' : ' permissions saved.'));
     }
 }

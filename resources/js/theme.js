@@ -1,18 +1,18 @@
 const KEY = 'prs.theme';
-const media = window.matchMedia('(prefers-color-scheme: dark)');
 
 const read = () => {
     try {
-        return localStorage.getItem(KEY) || 'system';
+        // White by default; dark only when someone picks it.
+        return localStorage.getItem(KEY) === 'dark' ? 'dark' : 'light';
     } catch {
-        return 'system';
+        return 'light';
     }
 };
 
 const apply = (choice) => {
-    const dark = choice === 'dark' || (choice === 'system' && media.matches);
+    const dark = choice === 'dark';
     document.documentElement.classList.toggle('dark', dark);
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#130d1c' : '#35145C');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#000000' : '#f2f2f7');
 };
 
 /**
@@ -20,17 +20,16 @@ const apply = (choice) => {
  */
 export function registerTheme(Alpine) {
     apply(read());
-    media.addEventListener?.('change', () => read() === 'system' && apply('system'));
 
     Alpine.data('themeToggle', () => ({
         choice: read(),
 
         get label() {
-            return { light: 'Light theme', dark: 'Dark theme', system: 'Same as device' }[this.choice];
+            return this.choice === 'dark' ? 'Dark theme (tap for white)' : 'White theme (tap for dark)';
         },
 
         cycle() {
-            this.choice = { light: 'dark', dark: 'system', system: 'light' }[this.choice];
+            this.choice = this.choice === 'dark' ? 'light' : 'dark';
             try {
                 localStorage.setItem(KEY, this.choice);
             } catch {

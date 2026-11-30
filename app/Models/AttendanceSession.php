@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable([
-    'title', 'location_id', 'program_id', 'status', 'latitude', 'longitude', 'radius_m', 'max_accuracy_m',
+    'title', 'location_id', 'program_id', 'status', 'latitude', 'longitude', 'radius_m', 'boundary', 'max_accuracy_m',
     'absence_threshold_min', 'heartbeat_interval_s', 'signal_grace_min', 'long_signal_loss_min',
     'started_by', 'started_at', 'ended_by', 'ended_at', 'last_swept_at',
 ])]
@@ -27,6 +27,7 @@ class AttendanceSession extends Model
             'latitude' => 'float',
             'longitude' => 'float',
             'radius_m' => 'integer',
+            'boundary' => 'array',
             'max_accuracy_m' => 'integer',
             'absence_threshold_min' => 'integer',
             'heartbeat_interval_s' => 'integer',
@@ -84,22 +85,22 @@ class AttendanceSession extends Model
 
     public function location(): BelongsTo
     {
-        return $this->belongsTo(AttendanceLocation::class, 'location_id')->withTrashed();
+        return $this->belongsTo(AttendanceLocation::class, 'location_id');
     }
 
     public function program(): BelongsTo
     {
-        return $this->belongsTo(Program::class)->withTrashed();
+        return $this->belongsTo(Program::class);
     }
 
     public function starter(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'started_by')->withTrashed();
+        return $this->belongsTo(User::class, 'started_by');
     }
 
     public function ender(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'ended_by')->withTrashed();
+        return $this->belongsTo(User::class, 'ended_by');
     }
 
     public function records(): HasMany
@@ -117,9 +118,14 @@ class AttendanceSession extends Model
         return $this->hasMany(RollCall::class, 'session_id');
     }
 
+    /**
+     * Distance used by every geofence check, compared with radius_m. For a circle it is the distance
+     * to the centre; for a drawn hall outline it is how far outside the outline the point is (0
+     * inside), and radius_m is the extra margin around the outline.
+     */
     public function distanceTo(float $lat, float $lng): float
     {
-        return Geo::distance($this->latitude, $this->longitude, $lat, $lng);
+        return $this->boundary ? Geo::outside($this->boundary, $lat, $lng) : Geo::distance($this->latitude, $this->longitude, $lat, $lng);
     }
 
     public function thresholdSeconds(): int

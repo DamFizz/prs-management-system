@@ -55,6 +55,7 @@ class AttendanceService
             'latitude' => $location->latitude,
             'longitude' => $location->longitude,
             'radius_m' => $location->radius_m,
+            'boundary' => $location->isOutline() ? $location->boundary : null,
             'max_accuracy_m' => $location->max_accuracy_m,
             'absence_threshold_min' => $thresholdMinutes ?: Setting::int('attendance.absence_threshold_min'),
             'heartbeat_interval_s' => Setting::int('attendance.heartbeat_interval_s'),
@@ -145,7 +146,7 @@ class AttendanceService
 
         if ($distance > $session->radius_m + AbsenceTracker::tolerance($reading->accuracy)) {
             throw ValidationException::withMessages([
-                'attendance' => "Your phone places you about {$distance} m from {$session->location->name} (GPS ±".round($reading->accuracy)." m). Clock-in is only allowed within {$session->radius_m} m. Move closer or step near a window / outdoors so GPS can lock on, then try again.",
+                'attendance' => "Your phone places you about {$distance} m ".($session->boundary ? 'outside' : 'from')." {$session->location->name} (GPS ±".round($reading->accuracy)." m). Clock-in is only allowed within {$session->radius_m} m. Move closer or step near a window / outdoors so GPS can lock on, then try again.",
             ]);
         }
 
@@ -376,7 +377,7 @@ class AttendanceService
             $flags[] = Flags::LATE_READING;
         }
 
-        $distance = (int) round(Geo::distance($session->latitude, $session->longitude, $reading->latitude, $reading->longitude));
+        $distance = (int) round($session->distanceTo($reading->latitude, $reading->longitude));
         $zone = $this->tracker->classify($session, $distance, $reading->accuracy);
 
         $flags = [...$flags, ...$this->spoofFlags($record, $reading, $at, $deviceHash)];
@@ -401,7 +402,9 @@ class AttendanceService
             $this->openSuspiciousIncident($record, $session, $suspicious, $received);
         }
 
-        if (! $late) {
+        // A reading that "teleported" (faster than any person moves) is a GPS glitch or a fake-GPS
+        // app: it is kept and flagged for review, but it never moves anyone in or out.
+        if (! $late && ! in_array(Flags::IMPOSSIBLE_SPEED, $flags, true)) {
             $this->tracker->apply($record, $session, $ping);
         }
 

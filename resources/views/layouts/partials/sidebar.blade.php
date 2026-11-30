@@ -9,16 +9,16 @@
     @foreach ($groups as $heading => $items)
         <div>
             @if ($heading !== '')
-                <p class="mb-1.5 px-3 text-[11px] font-medium text-muted/80">{{ $heading }}</p>
+                <p class="mb-1 px-3 text-[13px] font-semibold text-ink">{{ $heading }}</p>
             @endif
             <div class="space-y-0.5">
                 @foreach ($items as $item)
                     @php($active = $isActive($item['active']))
                     <a href="{{ route($item['route']) }}" class="nav-link {{ $active ? 'nav-link-active' : '' }}" @if ($active) aria-current="page" @endif>
-                        <x-icon :name="$item['icon']" class="size-[18px] {{ $active ? 'text-brand-700' : '' }}" />
+                        <x-icon :name="$item['icon']" class="size-[19px] {{ $active ? '' : 'text-brand-700' }}" />
                         <span class="flex-1">{{ $item['label'] }}</span>
                         @if (isset($item['badge']) && ($badges[$item['badge']] ?? 0) > 0)
-                            <span class="rounded-full bg-brand-100 px-1.5 text-[10px] font-semibold leading-4 text-brand-700">{{ $badges[$item['badge']] }}</span>
+                            <span class="rounded-full px-1.5 text-[12px] font-semibold leading-5 {{ $active ? 'bg-white/25 text-on-primary' : 'text-muted' }}">{{ $badges[$item['badge']] }}</span>
                         @endif
                     </a>
                 @endforeach

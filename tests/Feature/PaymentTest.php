@@ -133,6 +133,50 @@ class PaymentTest extends TestCase
         $this->actingAs($this->makeUser('mt'))->get(route('payments.receipt', $submission))->assertOk();
     }
 
+    public function test_the_qr_can_be_switched_off_so_only_online_payment_shows(): void
+    {
+        $teacher = $this->makeUser('teacher');
+        $facilitator = $this->makeUser('facilitator');
+        $category = $this->category();
+
+        $this->actingAs($teacher)->put(route('finance.categories.update', $category), [
+            'name' => $category->name, 'amount' => 50, 'is_active' => '1', 'qr_enabled' => '0',
+        ])->assertRedirect(route('finance.categories.index'));
+        $category->refresh();
+        $this->assertFalse($category->qr_enabled);
+        $this->assertNotNull($category->qr_file_id, 'the image is kept for switching back on');
+
+        $this->actingAs($facilitator)->get(route('payments.show', $category))
+            ->assertDontSee('Scan the QR with your banking app')->assertDontSee('Upload your receipt')
+            ->assertSee("Payment isn't open yet", false);
+        $this->actingAs($facilitator)->post(route('payments.submit', $category), ['receipt' => $this->receipt()])
+            ->assertSessionHasErrors('online');
+        $this->assertSame(0, PaymentSubmission::count());
+
+        $this->actingAs($teacher)->put(route('finance.categories.update', $category), [
+            'name' => $category->name, 'amount' => 50, 'is_active' => '1', 'qr_enabled' => '1',
+        ]);
+        $this->actingAs($facilitator)->get(route('payments.show', $category))->assertSee('Scan the QR with your banking app');
+    }
+
+    public function test_finance_team_deletes_a_payment_and_its_receipt_for_good(): void
+    {
+        $facilitator = $this->makeUser('facilitator');
+        $category = $this->category();
+        $this->actingAs($facilitator)->post(route('payments.submit', $category), ['receipt' => $this->receipt()]);
+        $submission = PaymentSubmission::firstOrFail();
+        $receiptId = $submission->receipt_file_id;
+
+        $this->actingAs($facilitator)->delete(route('finance.submissions.destroy', $submission))->assertForbidden();
+
+        $this->actingAs($this->makeUser('teacher'))->get(route('finance.submissions.show', $submission))->assertSee('Delete this payment');
+        $this->actingAs($this->makeUser('teacher'))->delete(route('finance.submissions.destroy', $submission))
+            ->assertRedirect(route('finance.index'));
+
+        $this->assertSame(0, PaymentSubmission::count());
+        $this->assertNull(StoredFile::find($receiptId));
+    }
+
     public function test_qr_can_be_saved_to_the_device(): void
     {
         $category = $this->category();

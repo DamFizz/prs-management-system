@@ -186,6 +186,7 @@ class PunchCardController extends Controller
                 'latitude' => $session->latitude,
                 'longitude' => $session->longitude,
                 'radius' => $session->radius_m,
+                'boundary' => $session->boundary,
                 'max_accuracy' => $session->max_accuracy_m,
                 'heartbeat' => $session->heartbeat_interval_s,
                 'threshold' => $session->absence_threshold_min,

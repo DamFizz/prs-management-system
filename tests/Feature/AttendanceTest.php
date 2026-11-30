@@ -226,6 +226,47 @@ class AttendanceTest extends TestCase
         $this->assertTrue($period->started_at->equalTo($this->t0->copy()->addMinutes(4)));
     }
 
+    public function test_one_bad_reading_just_outside_needs_confirmation_before_counting(): void
+    {
+        $this->activeSession();
+        $facilitator = $this->makeUser('facilitator');
+        $this->clockIn($facilitator);
+
+        // One confident reading a little outside, then back inside: a glitch, nothing counted.
+        $this->at(2);
+        $this->ping($facilitator, 140, accuracy: 10);
+        $this->assertSame(0, $this->record()->absences()->where('kind', 'outside')->count());
+        $this->at(3);
+        $this->ping($facilitator, 15);
+        $this->assertSame(0, $this->record()->absences()->where('kind', 'outside')->count());
+
+        // One reading a little outside and then the phone sleeps: never turns into ponteng.
+        $this->at(4);
+        $this->ping($facilitator, 140, accuracy: 10);
+        $this->at(40);
+        $this->sweep();
+        $this->assertNull($this->record()->ponteng_flagged_at);
+        $this->assertSame(AttendanceRecord::SIGNAL_LOST, $this->record()->state);
+
+        // A second reading outside confirms it, counted from the first one.
+        $this->ping($facilitator, 150, accuracy: 10);
+        $period = $this->record()->absences()->where('kind', 'outside')->first();
+        $this->assertNotNull($period);
+        $this->assertTrue($period->started_at->equalTo($this->t0->copy()->addMinutes(4)));
+    }
+
+    public function test_a_teleporting_reading_never_moves_anyone(): void
+    {
+        $this->activeSession();
+        $facilitator = $this->makeUser('facilitator');
+        $this->clockIn($facilitator);
+
+        Carbon::setTestNow($this->t0->copy()->addSeconds(30));
+        $this->ping($facilitator, 5000); // 5 km in 30 s
+        $this->assertSame(0, $this->record()->absences()->where('kind', 'outside')->count());
+        $this->assertNotSame(AttendanceRecord::OUTSIDE, $this->record()->state);
+    }
+
     public function test_very_inaccurate_readings_are_ignored_for_tracking(): void
     {
         $this->activeSession();

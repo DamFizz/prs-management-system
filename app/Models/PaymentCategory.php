@@ -7,7 +7,6 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -15,11 +14,9 @@ use Illuminate\Validation\ValidationException;
  * Short sleeve, "Size": S … 5XL) whose choices add to the base amount, plus a quantity, and a
  * person can order several items in one payment.
  */
-#[Fillable(['name', 'description', 'amount', 'options', 'allow_quantity', 'qr_file_id', 'is_active', 'due_date', 'created_by'])]
+#[Fillable(['name', 'description', 'amount', 'options', 'allow_quantity', 'qr_file_id', 'qr_enabled', 'online_enabled', 'is_active', 'due_date', 'created_by'])]
 class PaymentCategory extends Model
 {
-    use SoftDeletes;
-
     public const MAX_ITEMS = 10;
 
     public const MAX_QTY = 20;
@@ -28,7 +25,7 @@ class PaymentCategory extends Model
     {
         return [
             'amount' => 'decimal:2', 'is_active' => 'boolean', 'due_date' => 'date',
-            'options' => 'array', 'allow_quantity' => 'boolean',
+            'options' => 'array', 'allow_quantity' => 'boolean', 'qr_enabled' => 'boolean', 'online_enabled' => 'boolean',
         ];
     }
 
@@ -40,6 +37,22 @@ class PaymentCategory extends Model
     public function qrFile(): BelongsTo
     {
         return $this->belongsTo(StoredFile::class, 'qr_file_id');
+    }
+
+    /**
+     * Paying by QR and uploading a receipt is offered (not switched off for this category).
+     */
+    public function qrOn(): bool
+    {
+        return $this->qr_enabled !== false;
+    }
+
+    /**
+     * Online payment (ToyyibPay / Billplz) is offered for this category, when a gateway is connected.
+     */
+    public function onlineOn(): bool
+    {
+        return $this->online_enabled !== false;
     }
 
     public function submissions(): HasMany

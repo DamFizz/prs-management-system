@@ -71,18 +71,40 @@
             @endif
             <input id="qr" name="qr" type="file" accept="image/png,image/jpeg" class="block w-full text-sm text-muted file:mr-3 file:rounded-lg file:border-0 file:bg-brand-50 file:px-3 file:py-2 file:text-sm file:font-medium file:text-brand-700">
             <p class="hint">PNG or JPG, max 4 MB. {{ $category->qr_file_id ? 'Uploading a new image replaces the current QR.' : '' }}</p>
+            <label class="mt-3 flex items-center justify-between gap-4 rounded-xl bg-card p-3 ring-1 ring-line">
+                <span>
+                    <span class="block text-sm font-medium text-ink">Pay by this QR</span>
+                    <span class="block text-xs text-muted">Off: payers only see online payment. The QR image is kept for when you switch it back on.</span>
+                </span>
+                <input type="hidden" name="qr_enabled" value="0">
+                <input type="checkbox" name="qr_enabled" value="1" class="switch" @checked(old('qr_enabled', $category->qr_enabled ?? true))>
+            </label>
         </div>
-        <label class="flex items-center gap-2 text-sm">
-            <input type="hidden" name="is_active" value="0">
-            <input type="checkbox" name="is_active" value="1" class="checkbox" @checked(old('is_active', $category->is_active))> Open for payment (visible to facilitators)
-        </label>
+        <div class="space-y-2">
+            <label class="flex items-center justify-between gap-4 rounded-xl bg-card p-3 ring-1 ring-line">
+                <span>
+                    <span class="block text-sm font-medium text-ink">Pay online</span>
+                    <span class="block text-xs text-muted">ToyyibPay online banking{{ \App\Support\Integrations::get('toyyibpay.duitnow') ? ' / DuitNow QR' : '' }}, approved by itself. Off: payers only see the QR above.@unless (app(\App\Services\Payments\Gateways::class)->active()) <b class="text-amber-700">Online payment isn't connected yet (Settings → Connections).</b>@endunless</span>
+                </span>
+                <input type="hidden" name="online_enabled" value="0">
+                <input type="checkbox" name="online_enabled" value="1" class="switch" @checked(old('online_enabled', $category->online_enabled ?? true))>
+            </label>
+            <label class="flex items-center justify-between gap-4 rounded-xl bg-card p-3 ring-1 ring-line">
+                <span>
+                    <span class="block text-sm font-medium text-ink">Open for payment</span>
+                    <span class="block text-xs text-muted">Facilitators can see and pay it. Off: hidden, records kept.</span>
+                </span>
+                <input type="hidden" name="is_active" value="0">
+                <input type="checkbox" name="is_active" value="1" class="switch" @checked(old('is_active', $category->is_active))>
+            </label>
+        </div>
         <div class="border-t border-line pt-4">
             <button class="btn-primary">{{ $category->exists ? 'Save changes' : 'Create category' }}</button>
         </div>
     </form>
 
     @if ($category->exists)
-        <form method="POST" action="{{ route('finance.categories.destroy', $category) }}" class="mt-4" onsubmit="return confirm('Delete this category? If it has submissions it will be closed instead.')">
+        <form method="POST" action="{{ route('finance.categories.destroy', $category) }}" class="mt-4" onsubmit="return confirm('Delete &quot;{{ addslashes($category->name) }}&quot; permanently?{{ ($n = $category->submissions()->count()) ? ' Its '.$n.' payment record(s) and receipts are erased too.' : '' }} This cannot be undone. (To stop new payments but keep the records, switch off Open for payment instead.)')">
             @csrf @method('DELETE')
             <button class="btn-ghost btn-sm text-red-600"><x-icon name="trash" class="size-4" /> Delete category</button>
         </form>

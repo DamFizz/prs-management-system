@@ -33,41 +33,47 @@ final class Access
     /** @var array<string, array<string, string>> group => [permission => description] */
     public const PERMISSIONS = [
         'Members' => [
-            'users.view' => 'View member information',
-            'users.manage' => 'Create, edit, approve, suspend and deactivate accounts',
-            'roles.manage' => 'Change role permissions',
+            'users.view' => 'See the member list',
+            'users.manage' => 'Add, edit, approve and delete accounts',
+            'roles.manage' => 'Change what each role can do',
         ],
         'Attendance' => [
-            'attendance.punch' => 'Clock in / clock out (facilitators)',
-            'attendance.toggle' => 'Activate and end the punch card',
-            'attendance.monitor' => 'Monitor live attendance and view records',
-            'attendance.incidents.review' => 'Confirm or dismiss attendance incidents',
-            'attendance.locations.manage' => 'Set attendance locations and geofence',
+            'attendance.punch' => 'Clock in and out (for facilitators)',
+            'attendance.toggle' => 'Start and end the punch card',
+            'attendance.monitor' => 'Watch live attendance and see records',
+            'attendance.incidents.review' => 'Confirm or dismiss ponteng alerts',
+            'attendance.locations.manage' => 'Set the clock-in locations',
         ],
-        'Orientation' => [
-            'tentative.view' => 'View the program tentative',
-            'tentative.manage' => 'Create, edit, reorder and delete tentative activities',
-            'announcements.manage' => 'Post and delete announcements',
+        'Program' => [
+            'tentative.view' => 'See the tentative',
+            'tentative.manage' => 'Edit the tentative',
+            'announcements.manage' => 'Post announcements',
         ],
-        'Finance' => [
-            'payments.submit' => 'Submit own payments',
-            'payments.view' => 'View payment records and proofs',
+        'Payments' => [
+            'payments.submit' => 'Pay for their own items',
+            'payments.view' => 'See payments and receipts',
             'payments.verify' => 'Approve or reject payments',
-            'payments.manage' => 'Manage categories, amounts, QR codes and exports',
-            'telegram.link' => 'Connect Telegram to receive their own notifications',
+            'payments.manage' => 'Set up payment categories, prices and QR',
+            'telegram.link' => 'Link their own Telegram for alerts',
         ],
-        'Reports & System' => [
-            'reports.attendance' => 'Attendance and program reports',
-            'reports.finance' => 'Financial reports and summaries',
-            'settings.manage' => 'Manage system settings',
-            'audit.view' => 'View audit logs',
+        'Reports & system' => [
+            'reports.attendance' => 'Attendance reports',
+            'reports.finance' => 'Money reports',
+            'settings.manage' => 'Change settings and connect Billplz / Telegram',
+            'audit.view' => 'See the activity log',
         ],
     ];
+
+    /**
+     * Permissions that can hurt the whole system if given to the wrong person. Only an admin
+     * gets them by default; the role editor marks them with a warning.
+     */
+    public const DANGEROUS = ['roles.manage', 'settings.manage', 'users.manage'];
 
     /** Permissions that belong only to the people doing the activity, never to admins by default. */
     public const PARTICIPANT_ONLY = ['attendance.punch', 'payments.submit'];
 
-    /** Extra permissions granted directly to the MT finance team (Afrina, Adam, Nizarif). */
+    /** Extra permissions granted directly to the MT finance team. */
     public const FINANCE_TEAM = ['payments.view', 'payments.verify', 'payments.manage', 'telegram.link', 'reports.finance'];
 
     /**
@@ -75,16 +81,17 @@ final class Access
      */
     public static function roleDefaults(): array
     {
-        // Teachers and MT lead the program, so they get everything except the two system screens
-        // (role permissions and system settings). Rank still stops MT from overriding a teacher.
-        $leaders = array_values(array_diff(self::allPermissions(), self::PARTICIPANT_ONLY, self::ADMIN_ONLY));
+        // Teachers can do almost everything an admin can, settings included. Only changing what
+        // each role may do stays with the admin. Rank still stops anyone overriding a higher rank.
+        $teacher = array_values(array_diff(self::allPermissions(), self::PARTICIPANT_ONLY, self::ADMIN_ONLY));
 
-        // MT members are students too, so they can pay for program items (shirts etc.).
-        $mt = [...$leaders, 'payments.submit'];
+        // MT run the program day to day, without the system settings. They are students too, so
+        // they can pay for program items (shirts etc.).
+        $mt = [...array_values(array_diff($teacher, ['settings.manage'])), 'payments.submit'];
 
         return [
             self::ADMIN => array_values(array_diff(self::allPermissions(), self::PARTICIPANT_ONLY)),
-            self::TEACHER => $leaders,
+            self::TEACHER => $teacher,
             self::MT => $mt,
             'bendahari' => $mt,
             'media' => $mt,
@@ -92,14 +99,14 @@ final class Access
         ];
     }
 
-    /** Only the admin manages the system itself. */
-    public const ADMIN_ONLY = ['roles.manage', 'settings.manage'];
+    /** Only the admin decides what each role can do. */
+    public const ADMIN_ONLY = ['roles.manage'];
 
     /**
      * Bumped whenever the defaults above grow, so existing roles receive the new permissions once
      * on the next deploy (additive only: nothing an admin switched off is switched back on later).
      */
-    public const DEFAULTS_VERSION = 2;
+    public const DEFAULTS_VERSION = 3;
 
     /**
      * @return list<string>

@@ -18,7 +18,7 @@ class DuplicateAndBulkTest extends TestCase
 
         $this->assertSame(1, User::count());
         $error = session('errors')->first('name');
-        $this->assertStringContainsString('ar***', $error);
+        $this->assertStringContainsString('ad***', $error);
         $this->assertStringNotContainsString('adam.first@', $error);
     }
 
@@ -44,7 +44,7 @@ class DuplicateAndBulkTest extends TestCase
     public function test_admin_sees_existing_duplicates(): void
     {
         $this->makeUser('facilitator', [], ['name' => 'NUR IZZATI BINTI HASSAN']);
-        $this->makeUser('facilitator', [], ['name' => 'Nur Izzati Hassan']);
+        $this->makeUser('facilitator', [], ['name' => 'Nur Izzati Yusni']);
         $this->makeUser('facilitator', [], ['name' => 'Ali Hassan']);
         $admin = $this->makeUser('admin');
 
@@ -69,9 +69,9 @@ class DuplicateAndBulkTest extends TestCase
         $this->actingAs($mt)->from($list)->post(route('members.bulk-destroy'), ['ids' => [$b->id, $teacher->id, $mt->id]])
             ->assertRedirect($list)->assertSessionHas('success', '1 account(s) deleted. 2 skipped (your own account, a higher rank or the last admin).');
 
-        $this->assertTrue($b->fresh()->trashed());
-        $this->assertFalse($teacher->fresh()->trashed());
-        $this->assertFalse($mt->fresh()->trashed());
+        $this->assertNull($b->fresh());
+        $this->assertNotNull($teacher->fresh());
+        $this->assertNotNull($mt->fresh());
         $this->actingAs($this->makeUser('facilitator'))->post(route('members.bulk-destroy'), ['ids' => [$teacher->id]])->assertForbidden();
     }
 }

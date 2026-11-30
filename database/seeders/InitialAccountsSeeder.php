@@ -52,7 +52,7 @@ class InitialAccountsSeeder extends Seeder
 
         $adminEmail = strtolower((string) env('ADMIN_EMAIL', 'admin@'.$domain));
 
-        if (! User::withTrashed()->where('email', $adminEmail)->exists()) {
+        if (! User::where('email', $adminEmail)->exists()) {
             $adminPassword = env('ADMIN_PASSWORD') ?: $sharedPassword ?: Str::password(20);
 
             $admin = User::create([
@@ -72,7 +72,7 @@ class InitialAccountsSeeder extends Seeder
         foreach (self::ACCOUNTS as $account) {
             $email = $account['slug'].'@'.$domain;
 
-            if (User::withTrashed()->where('email', $email)->exists()) {
+            if (User::where('email', $email)->exists()) {
                 continue;
             }
 

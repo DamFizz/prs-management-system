@@ -56,12 +56,12 @@ class AttendanceIncident extends Model
 
     public function user(): BelongsTo
     {
-        return $this->belongsTo(User::class)->withTrashed();
+        return $this->belongsTo(User::class);
     }
 
     public function reviewer(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'reviewed_by')->withTrashed();
+        return $this->belongsTo(User::class, 'reviewed_by');
     }
 
     public function typeLabel(): string

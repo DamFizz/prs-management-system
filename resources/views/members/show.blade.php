@@ -74,7 +74,7 @@
                                         <td><a href="{{ route('attendance.records.show', $r) }}" class="font-medium text-ink hover:text-brand-700">{{ $r->session->title }}</a></td>
                                         <td class="whitespace-nowrap">{{ $r->clock_in_at->format('j M, g:i A') }}</td>
                                         <td>{{ intdiv($r->outside_seconds, 60) }} min outside</td>
-                                        <td>@if ($r->ponteng_flagged_at) <x-badge tone="red">Ponteng</x-badge> @elseif ($r->incidents_count) <x-badge tone="amber">{{ $r->incidents_count }} incident(s)</x-badge> @else <x-badge tone="green">OK</x-badge> @endif</td>
+                                        <td>@if ($r->ponteng_flagged_at) <x-badge tone="red">Ponteng</x-badge> @elseif ($r->incidents_count) <x-badge tone="amber">{{ $r->incidents_count }} alert(s)</x-badge> @else <x-badge tone="green">OK</x-badge> @endif</td>
                                     </tr>
                                 @endforeach
                             </tbody>

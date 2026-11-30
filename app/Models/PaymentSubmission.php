@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\Payments\Gateways;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -35,12 +36,12 @@ class PaymentSubmission extends Model
 
     public function user(): BelongsTo
     {
-        return $this->belongsTo(User::class)->withTrashed();
+        return $this->belongsTo(User::class);
     }
 
     public function category(): BelongsTo
     {
-        return $this->belongsTo(PaymentCategory::class, 'category_id')->withTrashed();
+        return $this->belongsTo(PaymentCategory::class, 'category_id');
     }
 
     public function receipt(): BelongsTo
@@ -50,7 +51,7 @@ class PaymentSubmission extends Model
 
     public function verifier(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'verified_by')->withTrashed();
+        return $this->belongsTo(User::class, 'verified_by');
     }
 
     /** One line describing what was ordered, e.g. "Long sleeve · L ×2, Short sleeve · XL". */
@@ -67,9 +68,17 @@ class PaymentSubmission extends Model
 
     public const METHOD_ONLINE = 'billplz';
 
+    /** Every online provider a payment can come from. */
+    public const ONLINE_METHODS = ['toyyibpay', 'billplz'];
+
     public function isOnline(): bool
     {
-        return $this->method === self::METHOD_ONLINE;
+        return in_array($this->method, self::ONLINE_METHODS, true);
+    }
+
+    public function gatewayLabel(): string
+    {
+        return Gateways::label($this->method);
     }
 
     public function statusLabel(): string

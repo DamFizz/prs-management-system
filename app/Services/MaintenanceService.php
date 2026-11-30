@@ -37,6 +37,11 @@ class MaintenanceService
 
         $result['reminder'] = $this->remindPendingPayments();
 
+        // Unfinished online payments: ask ToyyibPay / Billplz again every 5 minutes.
+        if (Cache::add('prs.online-recheck', true, now()->addMinutes(5))) {
+            $result['online_paid'] = $this->payments->recheckOpen();
+        }
+
         // Daily housekeeping.
         if (Cache::add('prs.daily-cleanup', true, now()->addDay())) {
             $result['purged'] = LocationPing::where('received_at', '<', now()->subDays(Setting::int('attendance.ping_retention_days')))->delete();

@@ -1,5 +1,5 @@
-<x-layouts.app title="Incidents">
-    <x-page-header title="Attendance incidents" subtitle="Suspected ponteng and suspicious data recorded by the system. Review each one before taking action." />
+<x-layouts.app title="Ponteng Alerts">
+    <x-page-header title="Ponteng alerts" subtitle="Suspected ponteng, odd GPS, lost signal and missed roll calls. Check each one before taking action." />
 
     <div class="mb-4 flex flex-wrap items-center gap-2">
         @foreach (['open' => 'Open', 'confirmed' => 'Confirmed', 'dismissed' => 'Dismissed', 'all' => 'All'] as $key => $label)
@@ -67,7 +67,7 @@
                 @endcan
             </div>
         @empty
-            <div class="card"><x-empty icon="check" title="Nothing to review" text="Incidents appear when the system detects suspected ponteng or unusual data." /></div>
+            <div class="card"><x-empty icon="check" title="Nothing to review" text="Alerts appear when the system spots suspected ponteng or unusual data." /></div>
         @endforelse
     </div>
     <div class="mt-4">{{ $incidents->links() }}</div>

@@ -30,11 +30,7 @@ Artisan::command('prs:recover-admin', function () {
     }
 
     $email = strtolower(trim($cfg['email']));
-    $user = User::withTrashed()->where('email', $email)->first();
-
-    if ($user?->trashed()) {
-        $user->restore();
-    }
+    $user = User::where('email', $email)->first();
 
     $user ??= new User(['name' => $cfg['name'], 'email' => $email]);
     $user->forceFill(['password' => $cfg['password'], 'must_change_password' => false, 'status' => User::STATUS_ACTIVE])->save();

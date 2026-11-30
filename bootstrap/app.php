@@ -20,7 +20,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->trustProxies(at: '*');
 
         // WebAuthn ceremonies are protected by their own signed, single-use challenge.
-        $middleware->validateCsrfTokens(except: ['telegram/webhook', 'billplz/callback', 'cron/tick', 'webauthn/*']);
+        $middleware->validateCsrfTokens(except: ['telegram/webhook', 'billplz/callback', 'toyyibpay/callback', 'cron/tick', 'webauthn/*']);
 
         $middleware->web(append: [EnsureAccountIsUsable::class, EnsurePasskeyEnrolled::class]);
 

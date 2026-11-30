@@ -6,13 +6,10 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\SoftDeletes;
 
 #[Fillable(['title', 'description', 'start_date', 'end_date', 'venue', 'status', 'created_by'])]
 class Program extends Model
 {
-    use SoftDeletes;
-
     public const DRAFT = 'draft';
 
     public const PUBLISHED = 'published';

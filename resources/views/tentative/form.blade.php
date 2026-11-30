@@ -33,7 +33,7 @@
     </form>
 
     @if ($program->exists)
-        <form method="POST" action="{{ route('tentative.destroy', $program) }}" class="mt-4 max-w-2xl" onsubmit="return confirm('Delete this program and its whole schedule?')">
+        <form method="POST" action="{{ route('tentative.destroy', $program) }}" class="mt-4 max-w-2xl" onsubmit="return confirm('Delete this program and its whole schedule permanently? This cannot be undone.')">
             @csrf @method('DELETE')
             <button class="btn-ghost btn-sm text-red-600"><x-icon name="trash" class="size-4" /> Delete program</button>
         </form>

@@ -1,10 +1,10 @@
 <x-layouts.app :title="$session->title">
     @php($now = now())
     <x-page-header :title="$session->title" :back="route('attendance.sessions.index')"
-        :subtitle="$session->location->name.' · '.$session->started_at->format('j M Y, g:i A').' – '.($session->ended_at?->format('g:i A') ?? 'now')">
+        :subtitle="(($session->location?->name) ?? 'Deleted location').' · '.$session->started_at->format('j M Y, g:i A').' – '.($session->ended_at?->format('g:i A') ?? 'now')">
         <x-slot:actions>
             @if ($session->isActive())
-                <a href="{{ route('attendance.monitor') }}" class="btn-secondary btn-sm"><x-icon name="radar" class="size-4" /> Live monitor</a>
+                <a href="{{ route('attendance.monitor') }}" class="btn-secondary btn-sm"><x-icon name="radar" class="size-4" /> Attendance live monitor</a>
             @endif
             <a href="{{ route('attendance.sessions.export', $session) }}" class="btn-primary btn-sm"><x-icon name="download" class="size-4" /> Export CSV</a>
         </x-slot:actions>
@@ -32,7 +32,7 @@
                             <td>
                                 <x-badge :tone="$r->stateTone()">{{ $r->stateLabel() }}</x-badge>
                                 @if ($r->ponteng_flagged_at) <x-badge tone="red">Ponteng</x-badge> @endif
-                                @if ($r->incidents_count) <x-badge tone="amber">{{ $r->incidents_count }} incident(s)</x-badge> @endif
+                                @if ($r->incidents_count) <x-badge tone="amber">{{ $r->incidents_count }} alert(s)</x-badge> @endif
                             </td>
                             <td class="text-right"><a href="{{ route('attendance.records.show', $r) }}" class="btn-ghost btn-sm">Timeline</a></td>
                         </tr>

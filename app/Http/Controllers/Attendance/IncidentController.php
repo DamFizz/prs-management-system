@@ -56,7 +56,7 @@ class IncidentController extends Controller
 
         AuditLog::record('incident_'.$data['decision'], 'attendance', "{$reviewer->name} marked {$incident->typeLabel()} for {$incident->user->name} as {$data['decision']}");
 
-        return back()->with('success', 'Incident updated.');
+        return back()->with('success', 'Alert updated.');
     }
 
     /**
@@ -71,7 +71,7 @@ class IncidentController extends Controller
         $incident->update(['status' => AttendanceIncident::STATUS_CLEARED]);
         AuditLog::record('incident_cleared', 'attendance', "{$request->user()->name} cleared {$incident->typeLabel()} for {$incident->user->name}");
 
-        return back()->with('success', 'Incident cleared.');
+        return back()->with('success', 'Alert cleared.');
     }
 
     /**

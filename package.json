@@ -21,6 +21,7 @@
         "@laravel/multiplex": "^0.4.1"
     },
     "dependencies": {
+        "@alpinejs/collapse": "^3.15.3",
         "@laragear/webpass": "^2.1.2"
     }
 }

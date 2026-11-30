@@ -16,6 +16,6 @@ class Announcement extends Model
 
     public function author(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'created_by')->withTrashed();
+        return $this->belongsTo(User::class, 'created_by');
     }
 }

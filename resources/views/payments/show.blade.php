@@ -121,10 +121,17 @@
                     <div class="card card-body space-y-3">
                         <div class="flex items-center gap-2">
                             <span class="grid size-6 place-items-center rounded-full bg-primary text-xs font-semibold text-on-primary">{{ ++$n }}</span>
-                            <p class="card-title">Pay online <span class="font-normal text-muted">— FPX / DuitNow</span></p>
+                            <p class="card-title">Pay online <span class="font-normal text-muted">— {{ $qrOnline ? 'online banking or DuitNow QR' : 'FPX online banking' }}</span></p>
                         </div>
-                        <p class="text-sm text-muted">Pay with your online banking. It is approved automatically — no receipt, no waiting.</p>
+                        <p class="text-sm text-muted">{{ $qrOnline ? 'Pay with online banking, or scan the DuitNow QR with any banking / e-wallet app.' : 'Pay with your online banking.' }} It is approved automatically — no receipt, no waiting.</p>
                         @error('online') <p class="error">{{ $message }}</p> @enderror
+                        @if ($needsPhone)
+                            <div>
+                                <label class="label" for="phone">Your phone number</label>
+                                <input id="phone" name="phone" type="tel" inputmode="tel" class="input" value="{{ old('phone') }}" placeholder="0123456789" autocomplete="tel">
+                                @error('phone') <p class="error">{{ $message }}</p> @else <p class="hint">Needed once, for the bank's receipt.</p> @enderror
+                            </div>
+                        @endif
                         <button formaction="{{ route('payments.online', $category) }}" formnovalidate class="btn-primary w-full py-2.5" @if ($isOrder) :disabled="!ready" @endif>
                             <x-icon name="wallet" class="size-4" />
                             @if ($isOrder)
@@ -134,12 +141,19 @@
                                 Pay RM {{ number_format((float) $outstanding, 2) }} online
                             @endif
                         </button>
-                        <p class="text-center text-xs text-muted">You'll go to Billplz to choose your bank, then come back here.@if ($sandbox) <b class="text-amber-700">Test mode — no real money.</b>@endif</p>
+                        <p class="text-center text-xs text-muted">You'll go to {{ $online->label() }} to choose your bank, then come back here.@if ($sandbox) <b class="text-amber-700">Test mode — no real money.</b>@endif</p>
                     </div>
 
-                    <div class="flex items-center gap-3 px-1 text-xs text-muted"><span class="h-px flex-1 bg-line"></span>or pay by QR and upload the receipt<span class="h-px flex-1 bg-line"></span></div>
+                    @if ($category->qrOn())
+                        <div class="flex items-center gap-3 px-1 text-xs text-muted"><span class="h-px flex-1 bg-line"></span>or pay by QR and upload the receipt<span class="h-px flex-1 bg-line"></span></div>
+                    @endif
                 @endif
 
+                @if (! $online && ! $category->qrOn())
+                    <div class="card card-body text-sm text-muted">Payment isn't open yet — the finance team hasn't set up a way to pay. Please check again later.</div>
+                @endif
+
+                @if ($category->qrOn())
                 {{-- Step: QR --}}
                 <div class="card card-body">
                     <div class="mb-3 flex items-center gap-2">
@@ -188,6 +202,7 @@
                     @endif
                     <p class="text-xs text-muted">Uploading a receipt does not mark the payment as paid. The finance team will verify it first.</p>
                 </div>
+                @endif
             </form>
         @endif
     </div>

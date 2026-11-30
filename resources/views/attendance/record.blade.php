@@ -1,6 +1,6 @@
 <x-layouts.app :title="$record->user->name">
     <x-page-header :title="$record->user->name" :back="route('attendance.sessions.show', $record->session_id)"
-        :subtitle="$record->session->title.' · '.$record->session->location->name" />
+        :subtitle="$record->session->title.' · '.(($record->session->location?->name) ?? 'Deleted location')" />
 
     <div class="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <x-stat label="Status" :value="$record->stateLabel()" />
@@ -37,7 +37,7 @@
         </div>
 
         <div class="card">
-            <div class="border-b border-line px-5 py-3"><p class="card-title">Incidents</p></div>
+            <div class="border-b border-line px-5 py-3"><p class="card-title">Alerts</p></div>
             @forelse ($record->incidents as $incident)
                 <div class="border-b border-line px-5 py-3 last:border-0">
                     <div class="flex items-center justify-between gap-2">

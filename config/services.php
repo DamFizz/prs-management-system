@@ -55,6 +55,15 @@ return [
         'sandbox' => env('BILLPLZ_SANDBOX', true),
     ],
 
+    // Online banking for people without SSM. Set from Settings → Connections.
+    'toyyibpay' => [
+        'secret' => env('TOYYIBPAY_SECRET_KEY'),
+        'category' => env('TOYYIBPAY_CATEGORY_CODE'),
+        'sandbox' => env('TOYYIBPAY_SANDBOX', true),
+        'payer_fee' => env('TOYYIBPAY_PAYER_PAYS_FEE', true),
+        'duitnow' => env('TOYYIBPAY_DUITNOW_QR', false),
+    ],
+
     'cron' => [
         'token' => env('CRON_TOKEN'),
     ],

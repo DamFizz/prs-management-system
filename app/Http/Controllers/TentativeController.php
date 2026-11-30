@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\AuditLog;
 use App\Models\Program;
 use App\Models\ProgramActivity;
+use App\Services\DataEraser;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -66,8 +67,8 @@ class TentativeController extends Controller
 
     public function destroy(Program $program): RedirectResponse
     {
-        $program->delete();
-        AuditLog::record('program_deleted', 'tentative', "Deleted program {$program->title}");
+        app(DataEraser::class)->deleteProgram($program);
+        AuditLog::record('program_deleted', 'tentative', "Permanently deleted program {$program->title}");
 
         return redirect()->route('tentative.index')->with('success', 'Program deleted.');
     }

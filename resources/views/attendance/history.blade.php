@@ -13,7 +13,7 @@
                             <tr>
                                 <td>
                                     <p class="font-medium text-ink">{{ $record->session->title }}</p>
-                                    <p class="text-xs text-muted">{{ $record->session->location->name }}</p>
+                                    <p class="text-xs text-muted">{{ (($record->session->location?->name) ?? 'Deleted location') }}</p>
                                 </td>
                                 <td class="whitespace-nowrap">{{ $record->clock_in_at->format('j M, g:i A') }}</td>
                                 <td class="whitespace-nowrap">{{ $record->clock_out_at?->format('g:i A') ?? '—' }} @if ($record->auto_clocked_out) <span class="text-xs text-muted">(auto)</span> @endif</td>

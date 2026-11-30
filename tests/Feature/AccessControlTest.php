@@ -39,7 +39,7 @@ class AccessControlTest extends TestCase
         }
     }
 
-    public function test_teachers_and_mt_lead_with_full_access_except_system_screens(): void
+    public function test_teachers_and_mt_lead_with_full_access_except_role_permissions(): void
     {
         foreach (['teacher', 'mt', 'bendahari', 'media'] as $role) {
             $leader = $this->makeUser($role);
@@ -53,7 +53,11 @@ class AccessControlTest extends TestCase
 
             $this->assertTrue($leader->can('payments.verify'), "{$role} can approve payments");
             $this->get(route('admin.roles.index'))->assertForbidden();
-            $this->get(route('admin.settings.index'))->assertForbidden();
+
+            // Teachers also run the settings (Billplz, Telegram...); MT and the other student roles don't.
+            $role === 'teacher'
+                ? $this->get(route('admin.settings.index'))->assertOk()
+                : $this->get(route('admin.settings.index'))->assertForbidden();
         }
 
         // MT are students too, so they can pay; teachers don't.

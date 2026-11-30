@@ -36,12 +36,12 @@ class PaymentRosterEntry extends Model
 
     public function category(): BelongsTo
     {
-        return $this->belongsTo(PaymentCategory::class, 'category_id')->withTrashed();
+        return $this->belongsTo(PaymentCategory::class, 'category_id');
     }
 
     public function user(): BelongsTo
     {
-        return $this->belongsTo(User::class)->withTrashed();
+        return $this->belongsTo(User::class);
     }
 
     public function statusLabel(): string

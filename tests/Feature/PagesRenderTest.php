@@ -34,7 +34,7 @@ class PagesRenderTest extends TestCase
         $pages = [
             'facilitator' => ['dashboard', 'attendance.index', 'attendance.history', 'tentative.index', ['tentative.show', $program], 'payments.index', ['payments.show', $category], 'announcements.index', 'notifications.index', 'profile.edit', 'password.change'],
             'mt' => ['dashboard', 'attendance.monitor', 'attendance.sessions.index', ['attendance.sessions.show', $session], ['attendance.records.show', $record], 'attendance.incidents.index', 'tentative.index', ['tentative.show', $program], 'finance.index', ['finance.submissions.show', $submission], 'members.index', ['members.show', $facilitator], 'reports.index'],
-            'teacher' => ['dashboard', 'attendance.monitor', 'attendance.locations.index', 'tentative.create', ['tentative.edit', $program], 'finance.index', 'finance.categories.index', 'finance.categories.create', ['finance.categories.edit', $category], 'reports.index'],
+            'teacher' => ['dashboard', 'attendance.monitor', 'attendance.locations.index', 'tentative.create', ['tentative.edit', $program], 'finance.index', 'finance.categories.index', 'finance.categories.create', ['finance.categories.edit', $category], 'reports.index', 'admin.settings.index'],
             'admin' => ['dashboard', 'members.index', 'members.create', ['members.edit', $facilitator], 'admin.roles.index', 'admin.settings.index', 'admin.audit-logs.index', 'telegram.show', 'reports.index'],
         ];
 

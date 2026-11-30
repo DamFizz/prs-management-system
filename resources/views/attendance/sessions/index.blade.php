@@ -7,13 +7,13 @@
         @else
             <div class="table-wrap">
                 <table class="table">
-                    <thead><tr><th>Session</th><th>Date</th><th>Location</th><th>Attended</th><th>Incidents</th><th>Status</th><th></th></tr></thead>
+                    <thead><tr><th>Session</th><th>Date</th><th>Location</th><th>Attended</th><th>Alerts</th><th>Status</th><th></th></tr></thead>
                     <tbody>
                         @foreach ($sessions as $s)
                             <tr>
                                 <td class="font-medium text-ink">{{ $s->title }}</td>
                                 <td class="whitespace-nowrap">{{ $s->started_at->format('j M Y, g:i A') }}</td>
-                                <td>{{ $s->location->name }}</td>
+                                <td>{{ (($s->location?->name) ?? 'Deleted location') }}</td>
                                 <td>{{ $s->records_count }}</td>
                                 <td>@if ($s->incidents_count) <x-badge tone="red">{{ $s->incidents_count }}</x-badge> @else 0 @endif</td>
                                 <td>@if ($s->isActive()) <x-badge tone="green">Active</x-badge> @else <x-badge tone="slate">Ended</x-badge> @endif</td>

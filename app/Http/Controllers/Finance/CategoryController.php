@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
 use App\Models\PaymentCategory;
 use App\Models\StoredFile;
+use App\Services\DataEraser;
 use App\Services\PaymentService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -23,7 +24,7 @@ class CategoryController extends Controller
 
     public function create(): View
     {
-        return view('finance.categories.form', ['category' => new PaymentCategory(['is_active' => true])]);
+        return view('finance.categories.form', ['category' => new PaymentCategory(['is_active' => true, 'qr_enabled' => true, 'online_enabled' => true])]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -72,17 +73,11 @@ class CategoryController extends Controller
 
     public function destroy(PaymentCategory $category): RedirectResponse
     {
-        if ($category->submissions()->exists()) {
-            $category->update(['is_active' => false]);
+        $count = $category->submissions()->count();
+        app(DataEraser::class)->deleteCategory($category);
+        AuditLog::record('category_deleted', 'finance', "Permanently deleted payment category {$category->name} with {$count} payment(s)");
 
-            return back()->with('success', 'This category has submissions, so it was closed instead of deleted.');
-        }
-
-        $category->qrFile?->delete();
-        $category->delete();
-        AuditLog::record('category_deleted', 'finance', "Deleted payment category {$category->name}");
-
-        return back()->with('success', 'Payment category deleted.');
+        return redirect()->route('finance.categories.index')->with('success', "\"{$category->name}\" deleted permanently.");
     }
 
     /**
@@ -102,11 +97,15 @@ class CategoryController extends Controller
             'options.*.choices.*.price' => ['nullable', 'numeric', 'min:0', 'max:100000'],
             'due_date' => ['nullable', 'date'],
             'is_active' => ['nullable', 'boolean'],
+            'qr_enabled' => ['nullable', 'boolean'],
+            'online_enabled' => ['nullable', 'boolean'],
             'qr' => ['nullable', 'image', 'mimes:jpg,jpeg,png', 'max:4096'],
         ]);
 
         unset($data['qr']);
         $data['is_active'] = $request->boolean('is_active');
+        $data['qr_enabled'] = $request->boolean('qr_enabled', true);
+        $data['online_enabled'] = $request->boolean('online_enabled', true);
         $data['allow_quantity'] = $request->boolean('allow_quantity');
 
         // Keep only filled-in groups and choices.

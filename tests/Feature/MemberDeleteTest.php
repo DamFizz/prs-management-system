@@ -12,7 +12,7 @@ use Tests\TestCase;
 
 class MemberDeleteTest extends TestCase
 {
-    public function test_admin_deletes_an_account_but_history_is_kept(): void
+    public function test_deleting_an_account_erases_it_and_its_data_for_good(): void
     {
         $admin = $this->makeUser('admin');
         $facilitator = $this->makeUser('facilitator', [], ['email' => 'ali@example.com']);
@@ -22,9 +22,10 @@ class MemberDeleteTest extends TestCase
 
         $this->actingAs($admin)->delete(route('members.destroy', $facilitator))->assertRedirect(route('members.index'));
 
-        $this->assertSoftDeleted('users', ['id' => $facilitator->id]);
-        $this->assertSame(1, PaymentSubmission::count(), 'payment history must survive');
-        $this->actingAs($admin)->get(route('finance.submissions.show', PaymentSubmission::first()))->assertOk();
+        $this->assertDatabaseMissing('users', ['id' => $facilitator->id]);
+        $this->assertSame(0, PaymentSubmission::count(), 'their payments are erased too');
+        $this->assertSame(1, StoredFile::count(), 'their receipt is erased; the category QR stays');
+        $this->assertDatabaseMissing('model_has_roles', ['model_id' => $facilitator->id]);
 
         // Deleted person can no longer log in, but can register again with the same email.
         auth()->logout();
@@ -34,20 +35,19 @@ class MemberDeleteTest extends TestCase
         ])->assertRedirect(route('dashboard'));
     }
 
-    public function test_deleted_account_can_be_restored(): void
+    public function test_deleting_a_payment_category_erases_its_payments_and_receipts(): void
     {
-        $admin = $this->makeUser('admin');
-        $mt = $this->makeUser('mt', [], ['email' => 'aina@prs.local']);
+        $category = PaymentCategory::create(['name' => 'Baju', 'amount' => 35, 'is_active' => true]);
+        $facilitator = $this->makeUser('facilitator');
+        $this->actingAs($facilitator)->post(route('payments.submit', $category), ['receipt' => UploadedFile::fake()->image('r.jpg')]);
+        $this->assertSame(1, PaymentSubmission::count());
 
-        $this->actingAs($admin)->delete(route('members.destroy', $mt));
-        $this->actingAs($admin)->get(route('members.index', ['status' => 'deleted']))->assertOk()->assertSee('aina@prs.local');
+        $this->actingAs($this->makeUser('teacher'))->delete(route('finance.categories.destroy', $category))
+            ->assertRedirect(route('finance.categories.index'));
 
-        $this->actingAs($admin)->post(route('members.restore', $mt->id))->assertRedirect(route('members.show', $mt));
-
-        $mt->refresh();
-        $this->assertFalse($mt->trashed());
-        $this->assertSame('aina@prs.local', $mt->email);
-        $this->assertTrue($mt->hasRole('mt'));
+        $this->assertDatabaseMissing('payment_categories', ['id' => $category->id]);
+        $this->assertSame(0, PaymentSubmission::count());
+        $this->assertSame(0, StoredFile::count());
     }
 
     public function test_nobody_deletes_themselves_or_someone_ranked_above_them(): void
@@ -65,8 +65,8 @@ class MemberDeleteTest extends TestCase
         // Teachers and MT lead, so they can remove facilitator accounts.
         $this->actingAs($mt)->delete(route('members.destroy', $facilitator))->assertRedirect();
 
-        $this->assertFalse($admin->fresh()->trashed());
-        $this->assertFalse($teacher->fresh()->trashed());
+        $this->assertNotNull($admin->fresh());
+        $this->assertNotNull($teacher->fresh());
         $this->assertNull(User::find($facilitator->id));
         $this->assertNotNull(User::find($other->id));
     }

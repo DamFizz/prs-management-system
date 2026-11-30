@@ -24,7 +24,7 @@ class PaymentReviewed extends PrsNotification
     public function message(): string
     {
         return "{$this->submission->user->name} — {$this->submission->category->name} (RM ".number_format((float) $this->submission->amount, 2).') was '
-            .strtolower($this->submission->statusLabel()).' by '.($this->submission->isOnline() ? 'online payment (Billplz)' : ($this->submission->verifier?->name ?? 'the system')).'.';
+            .strtolower($this->submission->statusLabel()).' by '.($this->submission->isOnline() ? 'online payment ('.$this->submission->gatewayLabel().')' : ($this->submission->verifier?->name ?? 'the system')).'.';
     }
 
     public function url(): ?string
@@ -39,7 +39,7 @@ class PaymentReviewed extends PrsNotification
             .'Category: '.e($this->submission->category->name)."\n"
             .'Amount: RM '.number_format((float) $this->submission->amount, 2)."\n"
             .($this->submission->items ? 'Order: '.e($this->submission->itemsSummary())."\n" : '')
-            .'Verified by: '.e($this->submission->isOnline() ? 'Billplz (paid online)' : ($this->submission->verifier?->name ?? '-'));
+            .'Verified by: '.e($this->submission->isOnline() ? $this->submission->gatewayLabel().' (paid online)' : ($this->submission->verifier?->name ?? '-'));
 
         if ($this->submission->rejection_reason) {
             $text .= "\nReason: ".e($this->submission->rejection_reason);

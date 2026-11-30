@@ -49,7 +49,7 @@ class SessionController extends Controller
 
         return response()->streamDownload(function () use ($records, $now) {
             $out = fopen('php://output', 'w');
-            fputcsv($out, ['Name', 'Email', 'Clock in', 'Clock out', 'Minutes recorded', 'Minutes outside', 'Minutes unverified', 'Suspected ponteng', 'Incidents', 'Final status', 'Flags']);
+            fputcsv($out, ['Name', 'Email', 'Clock in', 'Clock out', 'Minutes recorded', 'Minutes outside', 'Minutes unverified', 'Suspected ponteng', 'Alerts', 'Final status', 'Flags']);
 
             foreach ($records as $r) {
                 fputcsv($out, [

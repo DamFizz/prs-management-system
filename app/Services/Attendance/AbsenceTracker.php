@@ -43,6 +43,14 @@ class AbsenceTracker
         return self::GPS_MARGIN_M + min(max($accuracy, 0), 50) / 2;
     }
 
+    /**
+     * A reading this far beyond the edge (after its error) means the person has clearly gone, so
+     * one reading is enough. Anything closer must be confirmed by a second reading first: a single
+     * bad GPS fix (reflections indoors) must never start the absence clock, especially just before
+     * the phone goes to sleep.
+     */
+    public const CLEARLY_GONE_M = 200;
+
     /** How long a fresh absence is shown as "Outside location" before "Temporary absence". */
     public const JUST_LEFT_SECONDS = 300;
 
@@ -94,10 +102,17 @@ class AbsenceTracker
             $record->last_inside_at = $at;
             $this->closePeriod($record, AbsencePeriod::OUTSIDE, $at);
         } elseif ($ping->zone === LocationPing::OUTSIDE) {
-            if (! $openOutside) {
+            $clearlyGone = $ping->distance_m - (int) $ping->accuracy_m > $session->radius_m + self::GPS_MARGIN_M + self::CLEARLY_GONE_M;
+
+            if ($openOutside) {
+                $record->pending_outside_since = null;
+            } elseif ($clearlyGone || $record->pending_outside_since) {
+                // Confirmed: counted from the first reading outside.
                 $this->openPeriod($record, AbsencePeriod::OUTSIDE, $record->pending_outside_since ?? $at);
+                $record->pending_outside_since = null;
+            } else {
+                $record->pending_outside_since = $at; // wait for a second reading
             }
-            $record->pending_outside_since = null;
         } elseif ($probablyOutside && ! $openOutside) {
             if ($record->pending_outside_since) {
                 $this->openPeriod($record, AbsencePeriod::OUTSIDE, $record->pending_outside_since);
