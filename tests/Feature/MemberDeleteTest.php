@@ -89,15 +89,15 @@ class MemberDeleteTest extends TestCase
     public function test_admin_can_set_a_specific_password_that_must_be_changed(): void
     {
         $admin = $this->makeUser('admin');
-        $teacher = $this->makeUser('teacher', [], ['name' => 'Cikgu Amzar', 'email' => 'amzar@example.com']);
+        $teacher = $this->makeUser('teacher', [], ['name' => 'Cikgu Kamal', 'email' => 'kamal@example.com']);
 
         $this->actingAs($admin)->put(route('members.update', $teacher), [
-            'name' => 'Cikgu Amzar', 'email' => 'amzar@example.com', 'role' => 'teacher', 'status' => 'active',
-            'new_password' => 'amzar123', 'must_change_password' => '1',
+            'name' => 'Cikgu Kamal', 'email' => 'kamal@example.com', 'role' => 'teacher', 'status' => 'active',
+            'new_password' => 'kamal123', 'must_change_password' => '1',
         ])->assertRedirect(route('members.show', $teacher));
 
         auth()->logout();
-        $this->post(route('login'), ['email' => 'amzar@example.com', 'password' => 'amzar123'])->assertRedirect(route('dashboard'));
+        $this->post(route('login'), ['email' => 'kamal@example.com', 'password' => 'kamal123'])->assertRedirect(route('dashboard'));
         $this->get(route('dashboard'))->assertRedirect(route('password.change'));
     }
 
@@ -105,11 +105,11 @@ class MemberDeleteTest extends TestCase
     {
         $this->seed(InitialAccountsSeeder::class);
         $admin = tap(User::role('admin')->firstOrFail())->update(['must_change_password' => false]);
-        $afrina = User::where('email', 'afrina@prs.local')->firstOrFail();
+        $sarah = User::where('email', 'sarah@prs.local')->firstOrFail();
 
-        $this->actingAs($admin)->delete(route('members.destroy', $afrina));
+        $this->actingAs($admin)->delete(route('members.destroy', $sarah));
         $this->seed(InitialAccountsSeeder::class); // runs again on every boot
 
-        $this->assertFalse(User::where('email', 'afrina@prs.local')->exists());
+        $this->assertFalse(User::where('email', 'sarah@prs.local')->exists());
     }
 }

@@ -70,7 +70,7 @@ class PaymentTest extends TestCase
     {
         Notification::fake();
         $facilitator = $this->makeUser('facilitator');
-        $adam = $this->makeUser('mt', Access::FINANCE_TEAM, ['name' => 'Adam']);
+        $iqbal = $this->makeUser('mt', Access::FINANCE_TEAM, ['name' => 'Iqbal']);
         $category = $this->category();
         $this->actingAs($facilitator)->post(route('payments.submit', $category), ['receipt' => $this->receipt()]);
         $submission = PaymentSubmission::firstOrFail();
@@ -78,12 +78,12 @@ class PaymentTest extends TestCase
         // Facilitators cannot verify
         $this->actingAs($facilitator)->post(route('finance.submissions.review', $submission), ['decision' => 'approved'])->assertForbidden();
 
-        $this->actingAs($adam)->post(route('finance.submissions.review', $submission), ['decision' => 'approved', 'internal_remarks' => 'Checked bank statement'])
+        $this->actingAs($iqbal)->post(route('finance.submissions.review', $submission), ['decision' => 'approved', 'internal_remarks' => 'Checked bank statement'])
             ->assertRedirect();
 
         $submission->refresh();
         $this->assertSame(PaymentSubmission::APPROVED, $submission->status);
-        $this->assertSame($adam->id, $submission->verified_by);
+        $this->assertSame($iqbal->id, $submission->verified_by);
         $this->assertSame('Checked bank statement', $submission->internal_remarks);
         Notification::assertSentTo($facilitator, PaymentStatusChanged::class);
 
@@ -188,9 +188,9 @@ class PaymentTest extends TestCase
 
     public function test_finance_team_manages_categories_and_exports(): void
     {
-        $nizarif = $this->makeUser('mt', Access::FINANCE_TEAM);
+        $azri = $this->makeUser('mt', Access::FINANCE_TEAM);
 
-        $this->actingAs($nizarif)->post(route('finance.categories.store'), [
+        $this->actingAs($azri)->post(route('finance.categories.store'), [
             'name' => 'Baju T', 'amount' => '35.00', 'is_active' => '1',
             'qr' => UploadedFile::fake()->image('qr.png', 300, 300),
         ])->assertRedirect(route('finance.categories.index'));
@@ -198,7 +198,7 @@ class PaymentTest extends TestCase
         $category = PaymentCategory::where('name', 'Baju T')->firstOrFail();
         $this->assertNotNull($category->qr_file_id);
 
-        $this->actingAs($nizarif)->get(route('finance.export', ['status' => 'all']))->assertOk()->assertHeader('Content-Type', 'text/csv; charset=utf-8');
+        $this->actingAs($azri)->get(route('finance.export', ['status' => 'all']))->assertOk()->assertHeader('Content-Type', 'text/csv; charset=utf-8');
     }
 
     public function test_shirt_order_with_variants_and_big_size_add_on(): void

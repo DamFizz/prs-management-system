@@ -63,7 +63,7 @@ class PaymentRosterEntry extends Model
         $name = Str::upper(Str::ascii($name));
         $name = trim((string) preg_replace('/\s+/', ' ', (string) preg_replace('/[^A-Z0-9 ]+/', ' ', $name)));
 
-        // Drop the "bin / binti" words but keep the father's name, so two different "Fatin binti …"
+        // Drop the "bin / binti" words but keep the father's name, so two different "Nadia binti …"
         // stay two people; a list without the father's name still matches by prefix (matchUser).
         return trim((string) preg_replace('/\s+/', ' ', (string) preg_replace('/(?<=\S)\s+(BIN|BINTI|BT|BTE)(?=\s|$)/', ' ', $name)));
     }
@@ -142,7 +142,7 @@ class PaymentRosterEntry extends Model
             fn (array $a) => $a === $listed,
             // "MUHAMMAD ARIF HAKIM" vs "Muhammad Arif Hakim bin Salleh" (or the other way round).
             fn (array $a) => count($listed) >= 2 && count($a) >= 2 && (self::startsWith($a, $listed) || self::startsWith($listed, $a)),
-            // "AIMAN FARHAN" vs "MUHAMMAD AIMAN FARHAN BIN MOHD RIDZUAN": every listed word, in order.
+            // "FIRDAUS FARHAN" vs "MUHAMMAD FIRDAUS FARHAN BIN MOHD RIDZUAN": every listed word, in order.
             fn (array $a) => count($listed) >= 2 && count($a) >= 2 && (self::inOrder($listed, $a) || self::inOrder($a, $listed)),
         ];
 

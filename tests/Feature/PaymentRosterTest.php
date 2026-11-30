@@ -33,7 +33,7 @@ TAHUN 2 SVM
 
 TAHUN 1 DVM
 
-1. AINA SOFEA :
+1. HANA SOFEA :
 *RM10✅half*
 2. ZARA AMANI
 TXT;
@@ -56,8 +56,8 @@ TXT;
         $this->assertSame(20.0, $rows['SITI MARIAM']['paid']); // amount on the next line
         $this->assertSame(20.0, $rows['ARVIN KUMAR']['paid']);
         $this->assertSame(10.0, $rows['IRFAN HAKIMI SYAFIQ']['paid']);
-        $this->assertSame(10.0, $rows['AINA SOFEA']['paid']);
-        $this->assertSame('TAHUN 1 DVM', $rows['AINA SOFEA']['group']);
+        $this->assertSame(10.0, $rows['HANA SOFEA']['paid']);
+        $this->assertSame('TAHUN 1 DVM', $rows['HANA SOFEA']['group']);
         $this->assertFalse($rows['ZARA AMANI']['marked']);
     }
 

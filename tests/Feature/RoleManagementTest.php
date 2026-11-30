@@ -68,16 +68,16 @@ class RoleManagementTest extends TestCase
     public function test_a_person_can_hold_several_roles(): void
     {
         $admin = $this->makeUser('admin');
-        $member = $this->makeUser('mt', [], ['name' => 'Afrina']);
+        $member = $this->makeUser('mt', [], ['name' => 'Sarah']);
 
         $this->actingAs($admin)->put(route('members.update', $member), [
-            'name' => 'Afrina', 'email' => $member->email, 'roles' => ['mt', 'bendahari'], 'status' => 'active',
+            'name' => 'Sarah', 'email' => $member->email, 'roles' => ['mt', 'bendahari'], 'status' => 'active',
         ])->assertRedirect(route('members.show', $member));
 
         $member->refresh();
         $this->assertTrue($member->hasRole('mt') && $member->hasRole('bendahari'));
         $this->assertSame('Majlis Tertinggi · Bendahari', $member->roleLabel());
-        $this->actingAs($admin)->get(route('members.index', ['role' => 'bendahari']))->assertSee('Afrina');
+        $this->actingAs($admin)->get(route('members.index', ['role' => 'bendahari']))->assertSee('Sarah');
 
         // Rank is judged by the highest role ticked.
         $this->actingAs($this->makeUser('mt'))->put(route('members.update', $this->makeUser('facilitator')), [
@@ -86,7 +86,7 @@ class RoleManagementTest extends TestCase
 
         // At least one role is required.
         $this->actingAs($admin)->put(route('members.update', $member), [
-            'name' => 'Afrina', 'email' => $member->email, 'roles' => [], 'status' => 'active',
+            'name' => 'Sarah', 'email' => $member->email, 'roles' => [], 'status' => 'active',
         ])->assertSessionHasErrors('roles');
     }
 }

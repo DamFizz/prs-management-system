@@ -12,14 +12,14 @@ class DuplicateAndBulkTest extends TestCase
         $this->makeUser('facilitator', [], ['name' => 'MUHAMMAD ARIF HAKIM BIN SALLEH', 'email' => 'arif.first@example.com']);
 
         foreach (['muhammad arif hakim bin salleh', 'Mohd Arif Hakim', 'Muhammad Arif Hakim B. Salleh'] as $name) {
-            $this->post(route('register'), ['name' => $name, 'email' => 'adam'.random_int(1, 999999).'@example.com', 'password' => 'secret123', 'password_confirmation' => 'secret123'])
+            $this->post(route('register'), ['name' => $name, 'email' => 'iqbal'.random_int(1, 999999).'@example.com', 'password' => 'secret123', 'password_confirmation' => 'secret123'])
                 ->assertSessionHasErrors('name');
         }
 
         $this->assertSame(1, User::count());
         $error = session('errors')->first('name');
-        $this->assertStringContainsString('ad***', $error);
-        $this->assertStringNotContainsString('adam.first@', $error);
+        $this->assertStringContainsString('ar***', $error);
+        $this->assertStringNotContainsString('iqbal.first@', $error);
     }
 
     public function test_different_people_with_a_common_two_word_name_can_still_register(): void
@@ -43,8 +43,8 @@ class DuplicateAndBulkTest extends TestCase
 
     public function test_admin_sees_existing_duplicates(): void
     {
-        $this->makeUser('facilitator', [], ['name' => 'NUR IZZATI BINTI HASSAN']);
-        $this->makeUser('facilitator', [], ['name' => 'Nur Izzati Yusni']);
+        $this->makeUser('facilitator', [], ['name' => 'NUR LIYANA BINTI HASSAN']);
+        $this->makeUser('facilitator', [], ['name' => 'Nur Liyana Hassan']);
         $this->makeUser('facilitator', [], ['name' => 'Ali Hassan']);
         $admin = $this->makeUser('admin');
 

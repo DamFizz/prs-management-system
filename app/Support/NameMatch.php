@@ -14,7 +14,7 @@ final class NameMatch
 {
     /**
      * Same name, ignoring case, punctuation, "bin / binti" and MOHD/MUHAMAD-style spellings.
-     * A shorter name that is the start of a longer one counts too ("Muhammad Adam Hafiz" vs
+     * A shorter name that is the start of a longer one counts too ("Muhammad Iqbal Hafiz" vs
      * "Muhammad Arif Hakim bin Salleh") — but only from three words up, because two-word names
      * like "Muhammad Danish" are shared by different people.
      */

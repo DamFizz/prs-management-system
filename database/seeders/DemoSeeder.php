@@ -42,7 +42,7 @@ class DemoSeeder extends Seeder
                 ['08:00', '08:30', 'Pendaftaran & taklimat', 'Urusetia'],
                 ['08:30', '10:00', 'Ice breaking', 'Fasilitator'],
                 ['10:00', '10:30', 'Rehat', null],
-                ['10:30', '12:30', 'Ceramah pengenalan kolej', 'Cikgu Amzar'],
+                ['10:30', '12:30', 'Ceramah pengenalan kolej', 'Cikgu Kamal'],
                 ['14:00', '16:00', 'Aktiviti berkumpulan', 'MT'],
             ];
 

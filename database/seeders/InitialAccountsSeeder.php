@@ -20,16 +20,16 @@ class InitialAccountsSeeder extends Seeder
 {
     /** @var list<array{name: string, slug: string, role: string, finance?: bool}> */
     public const ACCOUNTS = [
-        ['name' => 'Cikgu Amzar', 'slug' => 'amzar', 'role' => Access::TEACHER],
-        ['name' => 'Cikgu Fatin', 'slug' => 'fatin', 'role' => Access::TEACHER],
-        ['name' => 'Cikgu Izzati', 'slug' => 'izzati', 'role' => Access::TEACHER],
-        ['name' => 'Afrina', 'slug' => 'afrina', 'role' => Access::MT, 'finance' => true],
-        ['name' => 'Aina', 'slug' => 'aina', 'role' => Access::MT],
-        ['name' => 'Amnan', 'slug' => 'amnan', 'role' => Access::MT],
-        ['name' => 'Adam', 'slug' => 'adam', 'role' => Access::MT, 'finance' => true],
-        ['name' => 'Nizarif', 'slug' => 'nizarif', 'role' => Access::MT, 'finance' => true],
-        ['name' => 'Halisha', 'slug' => 'halisha', 'role' => Access::MT],
-        ['name' => 'Aiman', 'slug' => 'aiman', 'role' => Access::MT],
+        ['name' => 'Cikgu Kamal', 'slug' => 'kamal', 'role' => Access::TEACHER],
+        ['name' => 'Cikgu Nadia', 'slug' => 'nadia', 'role' => Access::TEACHER],
+        ['name' => 'Cikgu Liyana', 'slug' => 'liyana', 'role' => Access::TEACHER],
+        ['name' => 'Sarah', 'slug' => 'sarah', 'role' => Access::MT, 'finance' => true],
+        ['name' => 'Hana', 'slug' => 'hana', 'role' => Access::MT],
+        ['name' => 'Irfan', 'slug' => 'irfan', 'role' => Access::MT],
+        ['name' => 'Iqbal', 'slug' => 'iqbal', 'role' => Access::MT, 'finance' => true],
+        ['name' => 'Azri', 'slug' => 'azri', 'role' => Access::MT, 'finance' => true],
+        ['name' => 'Alya', 'slug' => 'alya', 'role' => Access::MT],
+        ['name' => 'Firdaus', 'slug' => 'firdaus', 'role' => Access::MT],
     ];
 
     /** Once the starting accounts exist, they are never re-created (so deleting one is permanent). */

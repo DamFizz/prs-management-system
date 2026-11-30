@@ -29,17 +29,17 @@ class TelegramTest extends TestCase
 
     private function update(string $text, int $chatId = 555): array
     {
-        return ['update_id' => 1, 'message' => ['chat' => ['id' => $chatId, 'type' => 'private'], 'from' => ['username' => 'adam_prs'], 'text' => $text]];
+        return ['update_id' => 1, 'message' => ['chat' => ['id' => $chatId, 'type' => 'private'], 'from' => ['username' => 'iqbal_prs'], 'text' => $text]];
     }
 
     public function test_finance_member_links_telegram_with_a_one_time_code(): void
     {
-        $adam = $this->makeUser('mt', Access::FINANCE_TEAM);
-        $code = app(TelegramService::class)->createLinkCode($adam);
+        $iqbal = $this->makeUser('mt', Access::FINANCE_TEAM);
+        $code = app(TelegramService::class)->createLinkCode($iqbal);
 
         $this->postJson(route('telegram.webhook'), $this->update("/start {$code}"), ['X-Telegram-Bot-Api-Secret-Token' => 'webhook-secret'])->assertOk();
 
-        $this->assertDatabaseHas('telegram_links', ['user_id' => $adam->id, 'chat_id' => '555', 'telegram_username' => 'adam_prs']);
+        $this->assertDatabaseHas('telegram_links', ['user_id' => $iqbal->id, 'chat_id' => '555', 'telegram_username' => 'iqbal_prs']);
 
         // The code is single use
         $this->postJson(route('telegram.webhook'), $this->update($code, 777), ['X-Telegram-Bot-Api-Secret-Token' => 'webhook-secret']);
@@ -65,9 +65,9 @@ class TelegramTest extends TestCase
 
     public function test_new_payment_is_sent_to_linked_finance_team_only(): void
     {
-        $afrina = $this->makeUser('mt', Access::FINANCE_TEAM, ['name' => 'Afrina']);
-        TelegramLink::create(['user_id' => $afrina->id, 'chat_id' => '1001', 'linked_at' => now()]);
-        $notLinked = $this->makeUser('mt', Access::FINANCE_TEAM, ['name' => 'Nizarif']);
+        $sarah = $this->makeUser('mt', Access::FINANCE_TEAM, ['name' => 'Sarah']);
+        TelegramLink::create(['user_id' => $sarah->id, 'chat_id' => '1001', 'linked_at' => now()]);
+        $notLinked = $this->makeUser('mt', Access::FINANCE_TEAM, ['name' => 'Azri']);
         $chairman = $this->makeUser('mt', [], ['name' => 'Pengerusi']);
         // The chairman doesn't handle money, so they switched payment verification off.
         TelegramLink::create(['user_id' => $chairman->id, 'chat_id' => '2002', 'linked_at' => now(), 'muted_topics' => ['finance']]);
@@ -121,9 +121,9 @@ class TelegramTest extends TestCase
 
     public function test_bot_token_is_never_rendered_to_the_browser(): void
     {
-        $adam = $this->makeUser('mt', Access::FINANCE_TEAM);
+        $iqbal = $this->makeUser('mt', Access::FINANCE_TEAM);
 
-        $this->actingAs($adam)->post(route('telegram.code'))->assertRedirect(route('telegram.show'));
-        $this->actingAs($adam)->get(route('telegram.show'))->assertOk()->assertSee('t.me/prs_test_bot?start=')->assertDontSee('123:TEST');
+        $this->actingAs($iqbal)->post(route('telegram.code'))->assertRedirect(route('telegram.show'));
+        $this->actingAs($iqbal)->get(route('telegram.show'))->assertOk()->assertSee('t.me/prs_test_bot?start=')->assertDontSee('123:TEST');
     }
 }

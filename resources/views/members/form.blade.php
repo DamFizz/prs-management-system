@@ -39,7 +39,7 @@
             <div class="space-y-3 border-t border-line pt-4">
                 <div class="sm:w-1/2">
                     <label class="label" for="new_password">{{ $member->exists ? 'Set a new password' : 'Password' }} <span class="font-normal text-muted">(optional)</span></label>
-                    <input id="new_password" name="new_password" type="text" autocomplete="off" class="input" placeholder="e.g. amzar123">
+                    <input id="new_password" name="new_password" type="text" autocomplete="off" class="input" placeholder="e.g. kamal123">
                     <p class="hint">{{ $member->exists ? 'Leave empty to keep the current password.' : 'Leave empty to generate a random temporary password.' }} At least 8 characters with letters and numbers.</p>
                     @error('new_password') <p class="error">{{ $message }}</p> @enderror
                 </div>
