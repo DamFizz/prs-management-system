@@ -1,0 +1,307 @@
+@import 'tailwindcss';
+@import 'leaflet/dist/leaflet.css';
+@plugin '@tailwindcss/forms';
+
+@source '../../storage/framework/views/*.php';
+@source '../../app/Support/*.php';
+
+/* Theme follows the .dark class on <html> (set from the toggle / system preference). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ | Calm, minimal palette: neutral greys carry the layout, the PRS purple is kept for the one
+ | primary action and the current page, and status colours are soft tints rather than solid fills.
+ */
+@theme {
+    --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji';
+
+    --color-brand-950: #1f0f38;
+    --color-brand-900: #35145c;
+    --color-brand-700: #4f2d85;
+    --color-brand-500: #7d63b5;
+    --color-brand-100: #ede8f6;
+    --color-brand-50: #f6f3fb;
+    --color-accent-700: #8f4a7a;
+    --color-accent-600: #a65a8e;
+    --color-accent-200: #ead3e3;
+    --color-accent-50: #faf4f8;
+    --color-surface: #f6f6f8;
+    --color-card: #ffffff;
+    --color-line: #ebebef;
+    --color-ink: #1c1b22;
+    --color-muted: #6e6c78;
+    --color-sidebar: #ffffff;
+    --color-primary: #4f2d85;
+    --color-primary-hover: #432672;
+    --color-on-primary: #ffffff;
+}
+
+/*
+ | Dark theme: the same class names, re-pointed colours. Near-neutral greys (not purple-tinted)
+ | and lower-contrast text so it is easy on the eyes at night.
+ */
+.dark {
+    color-scheme: dark;
+
+    --color-surface: #101013;
+    --color-card: #18181c;
+    --color-line: #26262c;
+    --color-ink: #e6e6ea;
+    --color-muted: #9b9aa6;
+    --color-sidebar: #141417;
+    --color-primary: #7a62bf;
+    --color-primary-hover: #8a74c9;
+    --color-on-primary: #ffffff;
+
+    --color-brand-950: #000000;
+    --color-brand-900: #ddd5f0;
+    --color-brand-700: #b8a7e3;
+    --color-brand-500: #9583cc;
+    --color-brand-100: #262236;
+    --color-brand-50: #1e1b29;
+    --color-accent-700: #dcaacb;
+    --color-accent-600: #c58ab1;
+    --color-accent-200: #4d3445;
+    --color-accent-50: #261b23;
+
+    --color-emerald-50: #13231c;
+    --color-emerald-200: #22443a;
+    --color-emerald-500: #4fbf8f;
+    --color-emerald-600: #6cc9a0;
+    --color-emerald-700: #8fd6b6;
+    --color-emerald-800: #a2dec3;
+    --color-emerald-900: #b5e6cf;
+    --color-amber-50: #261f12;
+    --color-amber-200: #4a3c1d;
+    --color-amber-600: #e0b25c;
+    --color-amber-700: #e8c47d;
+    --color-amber-900: #efd59f;
+    --color-red-50: #2a1618;
+    --color-red-200: #4e2a2e;
+    --color-red-600: #e78f96;
+    --color-red-700: #eba3a9;
+    --color-red-800: #efb4b9;
+    --color-red-900: #f3c5c9;
+}
+
+@layer base {
+    html {
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+        @apply bg-surface text-ink antialiased;
+        font-feature-settings: 'cv11', 'ss01';
+    }
+
+    [x-cloak] {
+        display: none !important;
+    }
+
+    /*
+     | Grid and flex children default to min-width:auto, so a wide table or a long unbroken word
+     | inside a card would stretch the whole page sideways on phones. Let them shrink instead;
+     | wide tables then scroll inside their own .table-wrap.
+     */
+    .grid > *,
+    main {
+        min-width: 0;
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--color-brand-500);
+        outline-offset: 2px;
+    }
+}
+
+@layer components {
+    .card {
+        @apply rounded-2xl border border-line bg-card shadow-[0_1px_2px_rgb(0_0_0/0.03)] dark:shadow-none;
+    }
+
+    .card-body {
+        @apply p-4 sm:p-5;
+    }
+
+    .card-title {
+        @apply text-sm font-semibold text-ink;
+    }
+
+    .page-title {
+        @apply text-xl font-semibold tracking-tight text-ink sm:text-[1.6rem];
+    }
+
+    .muted {
+        @apply text-sm text-muted;
+    }
+
+    .btn,
+    .btn-primary,
+    .btn-accent,
+    .btn-secondary,
+    .btn-ghost,
+    .btn-danger {
+        @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50;
+    }
+
+    /* One strong colour only: the main action. */
+    .btn-primary,
+    .btn-accent {
+        @apply bg-primary text-on-primary hover:bg-primary-hover;
+    }
+
+    .btn-secondary {
+        @apply border border-line bg-card text-ink hover:bg-surface;
+    }
+
+    .btn-ghost {
+        @apply text-brand-700 hover:bg-brand-50;
+    }
+
+    /* Destructive actions are clear but not shouting. */
+    .btn-danger {
+        @apply bg-red-50 text-red-700 hover:bg-red-100 dark:hover:bg-red-200;
+    }
+
+    .btn-sm {
+        @apply rounded-lg px-3 py-1.5 text-xs;
+    }
+
+    .btn-lg {
+        @apply px-6 py-3 text-base;
+    }
+
+    .label {
+        @apply mb-1.5 block text-sm font-medium text-ink;
+    }
+
+    .input {
+        @apply block w-full rounded-xl border-line bg-card text-sm text-ink shadow-none placeholder:text-muted/60 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/15;
+    }
+
+    .hint {
+        @apply mt-1 text-xs text-muted;
+    }
+
+    .error {
+        @apply mt-1 text-xs font-medium text-red-600;
+    }
+
+    .checkbox {
+        @apply rounded-md border-line text-primary focus:ring-brand-500/30;
+    }
+
+    .badge,
+    .badge-green,
+    .badge-amber,
+    .badge-red,
+    .badge-gray,
+    .badge-slate,
+    .badge-purple,
+    .badge-pink {
+        @apply inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-medium;
+    }
+
+    .badge-green {
+        @apply bg-emerald-50 text-emerald-700;
+    }
+
+    .badge-amber {
+        @apply bg-amber-50 text-amber-700;
+    }
+
+    .badge-red {
+        @apply bg-red-50 text-red-700;
+    }
+
+    .badge-gray {
+        @apply bg-gray-100 text-gray-600;
+    }
+
+    .badge-slate {
+        @apply bg-slate-100 text-slate-600;
+    }
+
+    .badge-purple {
+        @apply bg-brand-50 text-brand-700;
+    }
+
+    .badge-pink {
+        @apply bg-accent-50 text-accent-700;
+    }
+
+    .table-wrap {
+        @apply overflow-x-auto;
+    }
+
+    .table {
+        @apply w-full text-left text-sm;
+    }
+
+    .table th {
+        @apply border-b border-line px-4 py-3 text-xs font-medium text-muted;
+    }
+
+    .table td {
+        @apply border-b border-line/60 px-4 py-3 align-middle;
+    }
+
+    .table tr:last-child td {
+        @apply border-b-0;
+    }
+
+    .table tbody tr {
+        @apply transition-colors hover:bg-surface/60;
+    }
+
+    .stat-value {
+        @apply text-2xl font-semibold tracking-tight text-ink;
+    }
+
+    .stat-label {
+        @apply text-xs font-medium text-muted;
+    }
+
+    /* Sidebar: light and quiet, the current page gets a soft purple tint. */
+    .nav-link {
+        @apply flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium text-muted transition-colors hover:bg-surface hover:text-ink;
+    }
+
+    .nav-link-active {
+        @apply bg-brand-50 font-semibold text-brand-900 hover:bg-brand-50 hover:text-brand-900;
+    }
+
+    .tab {
+        @apply rounded-full px-3 py-1.5 text-sm font-medium text-muted transition-colors hover:text-ink;
+    }
+
+    .tab-active {
+        @apply bg-brand-50 text-brand-900;
+    }
+}
+
+/* Badges and form controls that use neutral greys in light mode. */
+.dark .badge-gray,
+.dark .badge-slate {
+    background-color: #24242a;
+    color: #b8b7c2;
+}
+
+.dark .checkbox:not(:checked),
+.dark input[type='radio']:not(:checked) {
+    background-color: var(--color-card);
+    border-color: #3d3d46;
+}
+
+.dark .leaflet-container {
+    filter: brightness(0.8) contrast(1.1);
+}
+
+.leaflet-container {
+    font-family: inherit;
+    z-index: 0;
+}
+
+.pb-safe {
+    padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}

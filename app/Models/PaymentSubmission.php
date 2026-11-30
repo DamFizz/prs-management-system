@@ -1,0 +1,84 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+#[Fillable([
+    'user_id', 'category_id', 'amount', 'items', 'reference', 'method', 'receipt_file_id', 'submitted_at', 'status',
+    'verified_by', 'verifier_level', 'verified_at', 'rejection_reason', 'internal_remarks',
+])]
+class PaymentSubmission extends Model
+{
+    public const UNPAID = 'unpaid';
+
+    public const PENDING = 'pending';
+
+    public const APPROVED = 'approved';
+
+    public const REJECTED = 'rejected';
+
+    /** @var array<string, array{label: string, tone: string}> */
+    public const STATUSES = [
+        self::UNPAID => ['label' => 'Unpaid', 'tone' => 'gray'],
+        self::PENDING => ['label' => 'Pending Verification', 'tone' => 'amber'],
+        self::APPROVED => ['label' => 'Approved', 'tone' => 'green'],
+        self::REJECTED => ['label' => 'Rejected', 'tone' => 'red'],
+    ];
+
+    protected function casts(): array
+    {
+        return ['amount' => 'decimal:2', 'items' => 'array', 'submitted_at' => 'datetime', 'verified_at' => 'datetime'];
+    }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class)->withTrashed();
+    }
+
+    public function category(): BelongsTo
+    {
+        return $this->belongsTo(PaymentCategory::class, 'category_id')->withTrashed();
+    }
+
+    public function receipt(): BelongsTo
+    {
+        return $this->belongsTo(StoredFile::class, 'receipt_file_id');
+    }
+
+    public function verifier(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'verified_by')->withTrashed();
+    }
+
+    /** One line describing what was ordered, e.g. "Long sleeve · L ×2, Short sleeve · XL". */
+    public function itemsSummary(): ?string
+    {
+        if (! $this->items) {
+            return null;
+        }
+
+        return collect($this->items)->map(fn (array $i) => $i['label'].((int) $i['qty'] > 1 ? ' ×'.$i['qty'] : ''))->implode(', ');
+    }
+
+    public const METHOD_RECEIPT = 'receipt';
+
+    public const METHOD_ONLINE = 'billplz';
+
+    public function isOnline(): bool
+    {
+        return $this->method === self::METHOD_ONLINE;
+    }
+
+    public function statusLabel(): string
+    {
+        return self::STATUSES[$this->status]['label'] ?? $this->status;
+    }
+
+    public function statusTone(): string
+    {
+        return self::STATUSES[$this->status]['tone'] ?? 'gray';
+    }
+}

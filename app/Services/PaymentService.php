@@ -1,0 +1,350 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\AuditLog;
+use App\Models\PaymentCategory;
+use App\Models\PaymentCheckout;
+use App\Models\PaymentSubmission;
+use App\Models\StoredFile;
+use App\Models\User;
+use App\Notifications\PaymentReviewed;
+use App\Notifications\PaymentStatusChanged;
+use App\Notifications\PaymentSubmitted;
+use App\Support\Notifier;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
+
+class PaymentService
+{
+    public function __construct(
+        private readonly PaymentRosterService $roster,
+        private readonly BillplzService $billplz,
+    ) {}
+
+    /**
+     * What this person still has to pay for a fixed-amount category, taking into account what the
+     * finance team recorded on the payment list (e.g. RM10 of RM20 paid in cash). Null = order-style.
+     */
+    public function outstanding(User $user, PaymentCategory $category): ?float
+    {
+        if ($category->isOrder()) {
+            return null;
+        }
+
+        $entry = $this->roster->entryFor($user, $category);
+
+        if ($entry?->status === 'paid') {
+            return 0.0;
+        }
+
+        return max(0, round((float) $category->amount - (float) ($entry?->amount_paid ?? 0), 2));
+    }
+
+    /**
+     * Latest submission per category for one user, so each category shows one clear status.
+     *
+     * @return Collection<int, PaymentSubmission> keyed by category id
+     */
+    public function latestSubmissions(User $user): Collection
+    {
+        return $user->paymentSubmissions()->with('category')->orderByDesc('submitted_at')->orderByDesc('id')->get()->unique('category_id')->keyBy('category_id');
+    }
+
+    public function statusFor(User $user, PaymentCategory $category): string
+    {
+        return $this->latestSubmissions($user)->get($category->id)?->status ?? PaymentSubmission::UNPAID;
+    }
+
+    /**
+     * @param  array<int, array<string, mixed>>  $items  what was picked, for order-style categories
+     */
+    /**
+     * Checks shared by receipt uploads and online payments, then the amount to pay.
+     *
+     * @param  array<int, array<string, mixed>>  $items
+     * @return array{amount: float, items: ?array}
+     */
+    public function quote(User $user, PaymentCategory $category, array $items = [], string $field = 'receipt'): array
+    {
+        if (! $category->is_active) {
+            throw ValidationException::withMessages([$field => 'This payment category is closed.']);
+        }
+
+        $status = $this->statusFor($user, $category);
+
+        if (in_array($status, [PaymentSubmission::PENDING, PaymentSubmission::APPROVED], true)) {
+            throw ValidationException::withMessages([$field => $status === PaymentSubmission::APPROVED
+                ? 'This payment has already been approved.'
+                : 'You already have a submission waiting for verification.']);
+        }
+
+        $order = $category->isOrder() ? $category->priceItems($items) : null;
+        $outstanding = $this->outstanding($user, $category);
+
+        if ($outstanding !== null && $outstanding <= 0) {
+            throw ValidationException::withMessages([$field => 'The finance team already has you as paid for this. No need to pay again.']);
+        }
+
+        return ['amount' => (float) ($order['total'] ?? $outstanding), 'items' => $order['items'] ?? null];
+    }
+
+    public function submit(User $user, PaymentCategory $category, UploadedFile $receipt, ?string $reference, array $items = []): PaymentSubmission
+    {
+        $quote = $this->quote($user, $category, $items);
+
+        $submission = DB::transaction(function () use ($user, $category, $receipt, $reference, $quote) {
+            $file = StoredFile::storeUpload($receipt, 'receipt');
+
+            return PaymentSubmission::create([
+                'user_id' => $user->id,
+                'category_id' => $category->id,
+                'amount' => $quote['amount'],
+                'items' => $quote['items'],
+                'reference' => $reference ? trim($reference) : null,
+                'receipt_file_id' => $file->id,
+                'submitted_at' => now(),
+                'status' => PaymentSubmission::PENDING,
+            ]);
+        });
+
+        AuditLog::record('payment_submitted', 'finance', "{$user->name} submitted RM {$submission->amount} for {$category->name}");
+        Notifier::send($this->financeTeam(), new PaymentSubmitted($submission->load('user', 'category')));
+
+        return $submission;
+    }
+
+    /**
+     * Start an online payment (Billplz) for exactly what is owed and return where to send the
+     * payer. An unfinished bill for the same amount is reused, so pressing the button twice doesn't
+     * create two bills.
+     *
+     * @param  array<int, array<string, mixed>>  $items
+     */
+    public function startOnline(User $user, PaymentCategory $category, array $items = []): string
+    {
+        $quote = $this->quote($user, $category, $items, 'online');
+
+        $open = PaymentCheckout::where('user_id', $user->id)->where('category_id', $category->id)
+            ->where('status', PaymentCheckout::OPEN)->where('amount', $quote['amount'])
+            ->where('created_at', '>', now()->subDay())->whereNotNull('bill_url')->latest()->first();
+
+        if ($open && $open->items == $quote['items']) {
+            return $open->bill_url;
+        }
+
+        $checkout = PaymentCheckout::create([
+            'user_id' => $user->id, 'category_id' => $category->id,
+            'amount' => $quote['amount'], 'items' => $quote['items'],
+        ]);
+
+        $summary = $quote['items'] ? collect($quote['items'])->map(fn ($i) => $i['label'].((int) $i['qty'] > 1 ? ' x'.$i['qty'] : ''))->implode(', ') : null;
+
+        try {
+            $bill = $this->billplz->createBill(
+                (int) round($quote['amount'] * 100),
+                $user->name,
+                $user->email,
+                'PRS: '.$category->name.($summary ? ' ('.$summary.')' : ''),
+                route('payments.billplz.callback'),
+                route('payments.billplz.return'),
+                'C'.$checkout->id,
+            );
+        } catch (\RuntimeException $e) {
+            $checkout->delete();
+
+            throw ValidationException::withMessages(['online' => $e->getMessage()]);
+        }
+
+        $checkout->update(['bill_id' => $bill['id'], 'bill_url' => $bill['url']]);
+        AuditLog::record('online_payment_started', 'finance', "{$user->name} started an online payment of RM {$checkout->amount} for {$category->name} (Billplz {$bill['id']})");
+
+        return $bill['url'];
+    }
+
+    /**
+     * Billplz says a bill changed. Look the bill up with Billplz itself and, if it is really paid
+     * for the right amount, record the payment as Approved — once, however often we are told.
+     */
+    public function confirmOnline(string $billId): ?PaymentCheckout
+    {
+        $checkout = PaymentCheckout::where('bill_id', $billId)->first();
+
+        if (! $checkout) {
+            return null;
+        }
+
+        if ($checkout->status === PaymentCheckout::PAID) {
+            return $checkout;
+        }
+
+        $bill = $this->billplz->getBill($billId);
+
+        if (! $bill || ! $bill['paid'] || $bill['amount'] !== (int) round((float) $checkout->amount * 100)) {
+            return $checkout;
+        }
+
+        $submission = DB::transaction(function () use ($checkout, $bill) {
+            $locked = PaymentCheckout::whereKey($checkout->id)->lockForUpdate()->first();
+
+            if ($locked->status === PaymentCheckout::PAID) {
+                return null;
+            }
+
+            $submission = PaymentSubmission::create([
+                'user_id' => $locked->user_id,
+                'category_id' => $locked->category_id,
+                'amount' => $locked->amount,
+                'items' => $locked->items,
+                'reference' => 'Billplz '.$bill['id'],
+                'method' => PaymentSubmission::METHOD_ONLINE,
+                'submitted_at' => now(),
+                'status' => PaymentSubmission::APPROVED,
+                'verified_at' => now(),
+                // Confirmed by the bank through Billplz: only an admin can overturn it.
+                'verifier_level' => 100,
+                'internal_remarks' => 'Paid online through Billplz (bill '.$bill['id'].').',
+            ]);
+
+            $locked->update(['status' => PaymentCheckout::PAID, 'submission_id' => $submission->id, 'paid_at' => now()]);
+
+            return $submission;
+        });
+
+        $checkout->refresh();
+
+        if ($submission) {
+            $submission->load('user', 'category');
+            $this->roster->recordApproved($submission);
+            AuditLog::record('payment_online_paid', 'finance', "{$submission->user->name} paid RM {$submission->amount} online for {$submission->category->name} (Billplz {$bill['id']})", null, $submission->user_id);
+            Notifier::send($submission->user, new PaymentStatusChanged($submission));
+            Notifier::send($this->financeTeam(), new PaymentReviewed($submission));
+        }
+
+        return $checkout;
+    }
+
+    /**
+     * Approve or reject. Only verification changes a payment to Approved — uploading never does.
+     * A decision can only be changed by someone of equal or higher rank than whoever made it.
+     */
+    public function review(PaymentSubmission $submission, User $reviewer, string $decision, ?string $reason = null, ?string $remarks = null): PaymentSubmission
+    {
+        if (! in_array($decision, [PaymentSubmission::APPROVED, PaymentSubmission::REJECTED], true)) {
+            throw ValidationException::withMessages(['decision' => 'Invalid decision.']);
+        }
+
+        if ($submission->status !== PaymentSubmission::PENDING && (int) $submission->verifier_level > $reviewer->level()) {
+            throw ValidationException::withMessages([
+                'decision' => 'This payment was verified by '.($submission->verifier?->name ?? 'a higher-level user').'. Only someone of the same or higher level can change that decision.',
+            ]);
+        }
+
+        if ($decision === PaymentSubmission::REJECTED && blank($reason)) {
+            throw ValidationException::withMessages(['rejection_reason' => 'Please give a reason so the facilitator knows what to fix.']);
+        }
+
+        $previous = $submission->status;
+
+        $submission->update([
+            'status' => $decision,
+            'verified_by' => $reviewer->id,
+            'verifier_level' => $reviewer->level(),
+            'verified_at' => now(),
+            'rejection_reason' => $decision === PaymentSubmission::REJECTED ? trim((string) $reason) : null,
+            'internal_remarks' => $remarks !== null ? trim($remarks) ?: null : $submission->internal_remarks,
+        ]);
+
+        $submission->load('user', 'category', 'verifier');
+
+        AuditLog::record('payment_'.$decision, 'finance', "{$reviewer->name} {$decision} {$submission->user->name}'s payment for {$submission->category->name} (RM {$submission->amount})", ['from' => $previous, 'to' => $decision]);
+
+        if ($decision === PaymentSubmission::APPROVED) {
+            $this->roster->recordApproved($submission);
+        }
+
+        Notifier::send($submission->user, new PaymentStatusChanged($submission));
+        Notifier::send($this->financeTeam()->reject(fn (User $u) => $u->id === $reviewer->id), new PaymentReviewed($submission));
+
+        return $submission;
+    }
+
+    public function updateRemarks(PaymentSubmission $submission, User $by, ?string $remarks): void
+    {
+        $submission->update(['internal_remarks' => $remarks ? trim($remarks) : null]);
+        AuditLog::record('payment_remarks', 'finance', "{$by->name} updated internal remarks on payment #{$submission->id}");
+    }
+
+    /**
+     * Everyone who verifies payments (teachers, admin and the MT finance team).
+     *
+     * @return Collection<int, User>
+     */
+    public function financeTeam(): Collection
+    {
+        return User::permission('payments.verify')->where('status', User::STATUS_ACTIVE)->get();
+    }
+
+    /**
+     * Everyone expected to pay: active accounts with the payments.submit permission.
+     *
+     * @return Collection<int, User>
+     */
+    public function payers(): Collection
+    {
+        return User::permission('payments.submit')->where('status', User::STATUS_ACTIVE)->get(['id', 'name']);
+    }
+
+    /**
+     * How many of each variant were ordered (approved and still pending), for buying stock.
+     *
+     * @return Collection<string, array{label: string, approved: int, pending: int}>
+     */
+    public function variantCounts(PaymentCategory $category): Collection
+    {
+        $counts = [];
+
+        $category->submissions()->whereIn('status', [PaymentSubmission::APPROVED, PaymentSubmission::PENDING])->get(['id', 'user_id', 'status', 'items', 'submitted_at'])
+            ->sortByDesc('submitted_at')->unique('user_id')
+            ->each(function (PaymentSubmission $s) use (&$counts) {
+                foreach ($s->items ?? [] as $item) {
+                    $counts[$item['label']] ??= ['label' => $item['label'], 'approved' => 0, 'pending' => 0];
+                    $counts[$item['label']][$s->status === PaymentSubmission::APPROVED ? 'approved' : 'pending'] += (int) $item['qty'];
+                }
+            });
+
+        return collect($counts)->sortKeys(SORT_NATURAL);
+    }
+
+    /**
+     * Per-category totals: who paid, who is pending, who hasn't paid yet.
+     *
+     * @return Collection<int, array<string, mixed>>
+     */
+    public function categorySummary(): Collection
+    {
+        $facilitators = $this->payers()->pluck('id');
+        $latest = PaymentSubmission::query()
+            ->whereIn('user_id', $facilitators)
+            ->orderByDesc('submitted_at')->orderByDesc('id')
+            ->get(['id', 'user_id', 'category_id', 'status', 'amount'])
+            ->unique(fn (PaymentSubmission $s) => $s->user_id.'-'.$s->category_id);
+
+        return PaymentCategory::query()->orderByDesc('is_active')->orderBy('name')->get()->map(function (PaymentCategory $category) use ($latest, $facilitators) {
+            $rows = $latest->where('category_id', $category->id);
+            $approved = $rows->where('status', PaymentSubmission::APPROVED);
+
+            return [
+                'category' => $category,
+                'approved' => $approved->count(),
+                'pending' => $rows->where('status', PaymentSubmission::PENDING)->count(),
+                'rejected' => $rows->where('status', PaymentSubmission::REJECTED)->count(),
+                'unpaid' => max(0, $facilitators->count() - $rows->whereIn('status', [PaymentSubmission::APPROVED, PaymentSubmission::PENDING])->count()),
+                'collected' => (float) $approved->sum('amount'),
+                'expected' => $category->isOrder() ? null : (float) $category->amount * $facilitators->count(),
+            ];
+        });
+    }
+}
