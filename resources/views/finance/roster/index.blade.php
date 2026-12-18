@@ -1,9 +1,51 @@
 <x-layouts.app :title="'Who paid — '.$category->name">
     <x-page-header :title="$category->name" :subtitle="'Who paid · '.($due !== null ? 'RM '.number_format($due, 2).' per person' : 'amount depends on the order')" :back="route('finance.categories.index')">
         <x-slot:actions>
+            <button type="button" class="btn-primary btn-sm" @click="$dispatch('add-person')"><x-icon name="plus" class="size-4" /> Add person</button>
             <a href="{{ route('finance.roster.import', ['category' => $category->id]) }}" class="btn-secondary btn-sm"><x-icon name="upload" class="size-4" /> Import / update</a>
         </x-slot:actions>
     </x-page-header>
+
+    {{-- Add one person by hand: paid in cash, not on the list or in PRS yet --}}
+    <form method="POST" action="{{ route('finance.roster.add', $category) }}" class="card mb-5"
+          x-data="{ open: @js($errors->any() || session('error') ? (bool) old('name') || (bool) old('user_id') : false) }" @add-person.window="open = true; $nextTick(() => $refs.name.focus())" x-show="open" x-collapse x-cloak>
+        @csrf
+        <div class="space-y-3 p-4 sm:p-5">
+            <div class="flex items-center justify-between gap-3">
+                <p class="card-title">Add someone who paid</p>
+                <button type="button" class="grid size-8 place-items-center rounded-full bg-fill text-muted" @click="open = false" aria-label="Close"><x-icon name="x" class="size-4" /></button>
+            </div>
+            <div class="grid gap-3 sm:grid-cols-2">
+                <div class="sm:col-span-2">
+                    <label class="label" for="add-name">Name</label>
+                    <input id="add-name" name="name" x-ref="name" class="input" maxlength="120" value="{{ old('name') }}" placeholder="Ahmad Faizal bin Zakri" autocomplete="off">
+                    @error('name') <p class="error">{{ $message }}</p> @enderror
+                </div>
+                <div>
+                    <label class="label" for="add-amount">Amount paid (RM)</label>
+                    <input id="add-amount" name="amount_paid" type="number" step="0.01" min="0" inputmode="decimal" class="input" value="{{ old('amount_paid', $due !== null ? number_format($due, 2, '.', '') : '') }}" @if ($due === null) required @endif>
+                    @error('amount_paid') <p class="error">{{ $message }}</p> @else <p class="hint">{{ $due !== null ? 'Full amount is RM '.number_format($due, 2).'. Less than that shows as partly paid.' : 'What they paid in total.' }}</p> @enderror
+                </div>
+                <div>
+                    <label class="label" for="add-group">Group / class (optional)</label>
+                    <input id="add-group" name="group_name" class="input" maxlength="60" list="roster-groups" value="{{ old('group_name') }}" placeholder="Tahun 1 SVM">
+                    <datalist id="roster-groups">@foreach ($groups as $g) <option value="{{ $g }}"> @endforeach</datalist>
+                </div>
+                <div class="sm:col-span-2">
+                    <label class="label" for="add-account">Their PRS account (optional)</label>
+                    <select id="add-account" name="user_id" class="input">
+                        <option value="">Not in PRS yet — link later</option>
+                        @foreach ($accounts as $u) <option value="{{ $u->id }}" @selected((string) old('user_id') === (string) $u->id)>{{ $u->name }}</option> @endforeach
+                    </select>
+                </div>
+                <div class="sm:col-span-2">
+                    <label class="label" for="add-note">Note (optional)</label>
+                    <input id="add-note" name="note" class="input" maxlength="200" value="{{ old('note') }}" placeholder="Paid in cash to the treasurer, 18 Dec">
+                </div>
+            </div>
+            <button class="btn-primary w-full sm:w-auto"><x-icon name="plus" class="size-4" /> Add to the list</button>
+        </div>
+    </form>
 
     <div class="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <x-stat label="Paid" :value="$summary['paid']" :hint="'of '.$summary['total'].' people'" :href="route('finance.roster.index', [$category, 'status' => 'paid'])" />

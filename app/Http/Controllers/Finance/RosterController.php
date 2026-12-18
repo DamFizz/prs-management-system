@@ -150,6 +150,53 @@ class RosterController extends Controller
         return back()->with('success', $user ? "{$entry->name} is now linked to {$user->name}'s account." : "{$entry->name} is no longer linked to an account.");
     }
 
+    /**
+     * Add one person by hand — someone who paid in cash and isn't on the list (or in PRS) yet.
+     */
+    public function add(Request $request, PaymentCategory $category): RedirectResponse
+    {
+        $data = $request->validate([
+            'name' => ['required_without:user_id', 'nullable', 'string', 'max:120'],
+            'group_name' => ['nullable', 'string', 'max:60'],
+            'amount_paid' => ['nullable', 'numeric', 'min:0', 'max:100000'],
+            'user_id' => ['nullable', 'integer', 'exists:users,id'],
+            'note' => ['nullable', 'string', 'max:200'],
+        ], ['name.required_without' => 'Type their name (or pick their PRS account).']);
+
+        $user = isset($data['user_id']) ? User::find($data['user_id']) : null;
+        $name = trim((string) ($data['name'] ?? '')) ?: (string) $user?->name;
+        $key = PaymentRosterEntry::keyFor($name);
+
+        if ($existing = PaymentRosterEntry::where('category_id', $category->id)->where('name_key', $key)->first()) {
+            return back()->withInput()->with('error', "{$existing->name} is already on this list. Tap ✎ on their line to update what they paid.");
+        }
+        if ($user && ($taken = PaymentRosterEntry::where('category_id', $category->id)->where('user_id', $user->id)->first())) {
+            return back()->withInput()->with('error', "{$user->name}'s account is already on this list as \"{$taken->name}\".");
+        }
+
+        $due = $this->roster->due($category);
+        if (! isset($data['amount_paid']) && $due === null) {
+            return back()->withInput()->withErrors(['amount_paid' => 'Type how much they paid.']);
+        }
+        $amount = isset($data['amount_paid']) ? (float) $data['amount_paid'] : (float) $due;
+
+        $entry = PaymentRosterEntry::create([
+            'category_id' => $category->id,
+            'user_id' => $user?->id,
+            'name' => $name,
+            'name_key' => $key,
+            'group_name' => filled($data['group_name'] ?? null) ? trim($data['group_name']) : null,
+            'amount_paid' => $amount,
+            'status' => PaymentRosterEntry::statusFor($amount, $due, $due === null && $amount > 0),
+            'note' => filled($data['note'] ?? null) ? trim($data['note']) : 'Paid in cash',
+            'updated_by' => $request->user()->id,
+        ]);
+
+        AuditLog::record('roster_added', 'finance', "{$request->user()->name} added {$entry->name} to the {$category->name} list ({$entry->statusLabel()}, RM ".number_format($amount, 2).')');
+
+        return back()->with('success', "{$entry->name} added: {$entry->statusLabel()} (RM ".number_format($amount, 2).').'.($user ? '' : ' Link their PRS account later with ✎ when they sign up.'));
+    }
+
     public function update(Request $request, PaymentRosterEntry $entry): RedirectResponse
     {
         $data = $request->validate([

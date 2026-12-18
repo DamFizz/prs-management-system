@@ -183,6 +183,7 @@ Route::middleware('auth')->group(function () {
             Route::post('/import/preview', [RosterController::class, 'preview'])->name('roster.preview');
             Route::post('/import', [RosterController::class, 'store'])->name('roster.store');
             Route::get('/categories/{category}/list', [RosterController::class, 'index'])->name('roster.index');
+            Route::post('/categories/{category}/list', [RosterController::class, 'add'])->name('roster.add');
             Route::put('/list/{entry}', [RosterController::class, 'update'])->name('roster.update');
             Route::put('/list/{entry}/account', [RosterController::class, 'link'])->name('roster.link');
             Route::delete('/list/{entry}', [RosterController::class, 'destroy'])->name('roster.destroy');
