@@ -80,7 +80,7 @@
                                             <p class="mb-1.5 text-sm text-muted" x-text="group.name"></p>
                                             <div class="flex flex-wrap gap-2">
                                                 <template x-for="(choice, c) in group.choices" :key="c">
-                                                    <button type="button" @click="item.sel[g] = c"
+                                                    <button type="button" @click="pick(item, g, c)"
                                                             class="rounded-lg border px-3 py-1.5 text-sm transition"
                                                             :class="item.sel[g] === c ? 'border-primary bg-brand-100 font-medium text-brand-900 ring-1 ring-primary' : 'border-line bg-card text-ink hover:border-brand-500'">
                                                         <span x-text="choice.label"></span>
