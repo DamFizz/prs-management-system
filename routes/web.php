@@ -200,6 +200,8 @@ Route::middleware('auth')->group(function () {
             Route::post('/submissions/{submission}/review', [FinanceController::class, 'review'])->name('submissions.review');
             Route::post('/submissions/{submission}/remarks', [FinanceController::class, 'remarks'])->name('submissions.remarks');
         });
+
+        Route::post('/remind', [FinanceController::class, 'remind'])->middleware(['permission:payments.remind', 'throttle:6,1'])->name('remind');
     });
 
     // ---- Telegram ----------------------------------------------------------------------------

@@ -19,6 +19,7 @@ class NotificationSetting extends Model
     public const EVENTS = [
         'payment.submitted' => ['label' => 'New payment submission', 'audience' => 'Finance team', 'defaults' => ['database', 'telegram'], 'topic' => 'finance'],
         'payment.pending_reminder' => ['label' => 'Payments still waiting for verification', 'audience' => 'Finance team', 'defaults' => ['telegram'], 'topic' => 'finance'],
+        'payment.review_reminder' => ['label' => 'Reminder to check waiting payments (sent by an admin or teacher)', 'audience' => 'Finance team', 'defaults' => ['database', 'telegram', 'push'], 'topic' => 'finance'],
         'payment.reviewed' => ['label' => 'Payment approved / rejected', 'audience' => 'Finance team', 'defaults' => ['telegram'], 'topic' => 'finance'],
         'payment.status_for_payer' => ['label' => 'Your payment was approved / rejected', 'audience' => 'The person who paid', 'defaults' => ['database', 'telegram', 'push'], 'topic' => 'my_payments'],
         'attendance.ponteng' => ['label' => 'Suspected ponteng detected', 'audience' => 'Teachers & MT', 'defaults' => ['database', 'telegram', 'push'], 'topic' => 'attendance'],

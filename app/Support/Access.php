@@ -54,6 +54,7 @@ final class Access
             'payments.view' => 'See payments and receipts',
             'payments.verify' => 'Approve or reject payments',
             'payments.manage' => 'Set up payment categories, prices and QR',
+            'payments.remind' => 'Remind the finance team to check waiting payments',
             'telegram.link' => 'Link their own Telegram / WhatsApp for alerts',
         ],
         'Reports & system' => [
@@ -87,7 +88,7 @@ final class Access
 
         // MT run the program day to day, without the system settings. They are students too, so
         // they can pay for program items (shirts etc.).
-        $mt = [...array_values(array_diff($teacher, ['settings.manage'])), 'payments.submit'];
+        $mt = [...array_values(array_diff($teacher, ['settings.manage', 'payments.remind'])), 'payments.submit'];
 
         return [
             self::ADMIN => array_values(array_diff(self::allPermissions(), self::PARTICIPANT_ONLY)),

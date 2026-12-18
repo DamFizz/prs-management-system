@@ -8,6 +8,48 @@
         @endif
     </x-page-header>
 
+    {{-- Admins and teachers: nudge the reviewers --}}
+    @if ($totals['pending'] > 0 && $reviewers->isNotEmpty())
+        <form method="POST" action="{{ route('finance.remind') }}" class="card mb-4" x-data="{ open: false }">
+            @csrf
+            <button type="button" class="row-link w-full text-left" @click="open = !open" :aria-expanded="open">
+                <x-icon name="bell" class="size-5 shrink-0 text-brand-700" />
+                <span class="min-w-0 flex-1">
+                    <span class="block font-semibold text-ink">Remind the reviewers</span>
+                    <span class="block text-xs text-muted">
+                        {{ $totals['pending'] }} {{ str('payment')->plural($totals['pending']) }} waiting.
+                        @if ($lastReminder) Last reminder {{ \Illuminate\Support\Carbon::parse($lastReminder['at'])->diffForHumans() }} by {{ $lastReminder['by'] }}. @endif
+                    </span>
+                </span>
+                <x-icon name="chevron-down" class="size-4 text-muted transition-transform duration-200" ::class="open && 'rotate-180'" />
+            </button>
+            <div x-show="open" x-collapse x-cloak>
+                <div class="space-y-3 border-t border-line p-4">
+                    <div>
+                        <p class="label">Who gets it <span class="font-normal">· tap to add or remove</span></p>
+                        <div class="flex flex-wrap gap-1.5">
+                            @foreach ($reviewers as $r)
+                                <label class="inline-flex max-w-full cursor-pointer items-center gap-1.5 rounded-[10px] bg-fill px-3 py-1.5 text-sm font-medium text-ink transition-colors active:scale-[0.97] has-checked:bg-primary has-checked:text-on-primary">
+                                    <input type="checkbox" name="recipients[]" value="{{ $r->id }}" class="sr-only" @checked(in_array($r->id, $usualReviewers))>
+                                    <span class="truncate">{{ $r->name }}</span>
+                                    @if ($r->telegramLink) <x-icon name="send" class="size-3.5 opacity-70" title="Telegram" /> @endif
+                                    @if ($r->whatsappLink) <x-icon name="chat" class="size-3.5 opacity-70" title="WhatsApp" /> @endif
+                                </label>
+                            @endforeach
+                        </div>
+                        <p class="hint">Ticked: the finance team and whoever checked payments lately. <x-icon name="send" class="inline size-3" /> Telegram · <x-icon name="chat" class="inline size-3" /> WhatsApp; everyone also gets it in PRS and as a phone alert.</p>
+                    </div>
+                    <div>
+                        <label class="label" for="remind-note">Add a note (optional)</label>
+                        <input id="remind-note" name="note" class="input" maxlength="300" placeholder="Tolong semak sebelum mesyuarat esok">
+                        <p class="hint">They get: "Hai [name], anda masih ada {{ $totals['pending'] }} bayaran yang belum disemak…" with your note and a link to check them.</p>
+                    </div>
+                    <button class="btn-primary w-full sm:w-auto"><x-icon name="send" class="size-4" /> Send reminder</button>
+                </div>
+            </div>
+        </form>
+    @endif
+
     {{-- What needs doing, in one glance --}}
     <div class="mb-4 grid gap-3 sm:grid-cols-2">
         @if ($totals['pending'] > 0 && $status !== 'pending')
