@@ -46,10 +46,21 @@ export function registerLocationPicker(Alpine) {
             const hasPoint = this.lat && this.lng;
             const start = hasPoint ? [Number(this.lat), Number(this.lng)] : HOME;
             this.map = L.map(this.$refs.map, { zoomControl: true, attributionControl: true }).setView(start, hasPoint ? 18 : 15);
-            L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                maxZoom: 19,
+            // Satellite imagery (Esri World Imagery, free with credit) with road and place names on
+            // top, so the hall and its car park are easy to recognise. "Map" switches to plain streets.
+            const esri = (path, extra = {}) => L.tileLayer(`https://server.arcgisonline.com/ArcGIS/rest/services/${path}/MapServer/tile/{z}/{y}/{x}`, { maxZoom: 20, maxNativeZoom: 19, ...extra });
+            const satellite = L.layerGroup([
+                esri('World_Imagery', { attribution: 'Imagery &copy; Esri, Maxar, Earthstar Geographics' }),
+                esri('Reference/World_Transportation', { opacity: 0.85 }),
+                esri('Reference/World_Boundaries_and_Places'),
+            ]);
+            const streets = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                maxZoom: 20,
+                maxNativeZoom: 19,
                 attribution: '&copy; OpenStreetMap contributors',
-            }).addTo(this.map);
+            });
+            satellite.addTo(this.map);
+            L.control.layers({ Satellite: satellite, Map: streets }, null, { position: 'topright', collapsed: false }).addTo(this.map);
 
             this.map.on('click', (e) => (this.shape === 'outline' ? this.addCorner(e.latlng.lat, e.latlng.lng) : this.setPoint(e.latlng.lat, e.latlng.lng)));
             if (this.shape === 'outline') this.drawOutline();
@@ -128,7 +139,7 @@ export function registerLocationPicker(Alpine) {
         drawOutline() {
             this.clearOutlineLayers();
             if (!this.points.length) return;
-            const style = { color: '#5b3a96', fillColor: '#8a70c4', fillOpacity: 0.22, weight: 3 };
+            const style = { color: '#ff4fd8', fillColor: '#d100d1', fillOpacity: 0.22, weight: 3 };
             this.polygon = (this.points.length >= 3 ? L.polygon(this.points, style) : L.polyline(this.points, style)).addTo(this.map);
             this.corners = this.points.map((p, i) => {
                 const m = L.marker(p, { icon: cornerIcon, draggable: true, autoPan: true }).addTo(this.map);
@@ -155,7 +166,7 @@ export function registerLocationPicker(Alpine) {
         draw() {
             if (this.shape === 'outline' || !this.hasPoint) return;
             const point = [Number(this.lat), Number(this.lng)];
-            const style = { color: '#5b3a96', fillColor: '#8a70c4', fillOpacity: 0.18, weight: 2 };
+            const style = { color: '#ff4fd8', fillColor: '#d100d1', fillOpacity: 0.18, weight: 2 };
 
             if (!this.marker) {
                 this.marker = L.marker(point, { icon: pinIcon, draggable: true, autoPan: true }).addTo(this.map);

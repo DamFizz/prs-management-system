@@ -1140,3 +1140,31 @@ html.lite::view-transition-new(root) {
         transform: none;
     }
 }
+
+/* Map layer switch (Satellite / Map) in PRS style. */
+.leaflet-control-layers {
+    border: 0 !important;
+    border-radius: 12px !important;
+    padding: 4px 10px !important;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-ink);
+    background: var(--color-card) !important;
+    box-shadow: 0 0 0 1px var(--color-line), 0 4px 14px -6px rgb(0 0 0 / 0.3) !important;
+}
+
+.leaflet-control-layers label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 0;
+}
+
+.leaflet-control-layers input {
+    accent-color: var(--color-primary);
+}
+
+.dark .leaflet-container {
+    filter: none;
+}
