@@ -25,6 +25,7 @@ export function registerMonitor(Alpine) {
             try {
                 this.data = await request(url);
                 this.error = '';
+                window.dispatchEvent(new CustomEvent('prs:monitor', { detail: this.data }));
                 if (!this.data.session) clearInterval(this.timer);
             } catch (e) {
                 this.error = e.message;

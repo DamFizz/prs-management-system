@@ -34,6 +34,8 @@ export function registerPunchCard(Alpine) {
         message: '',
         permission: 'unknown',
         fix: null,
+        selfie: null,
+        recent: [],
         locating: false,
         watchId: null,
         heartbeatTimer: null,
@@ -174,6 +176,25 @@ export function registerPunchCard(Alpine) {
             await this.punch('in');
         },
 
+        /** Front camera photo, shrunk on the phone to about 480 px so it uploads fast on mobile data. */
+        async takeSelfie(event) {
+            const file = event.target.files?.[0];
+            event.target.value = '';
+            if (!file) return;
+            try {
+                const bitmap = await createImageBitmap(file);
+                const scale = Math.min(1, 480 / Math.max(bitmap.width, bitmap.height));
+                const canvas = document.createElement('canvas');
+                canvas.width = Math.round(bitmap.width * scale);
+                canvas.height = Math.round(bitmap.height * scale);
+                canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+                this.selfie = canvas.toDataURL('image/jpeg', 0.72);
+                this.error = '';
+            } catch {
+                this.error = 'Could not read that photo. Try again.';
+            }
+        },
+
         async clockOut() {
             if (!(await window.prsConfirm('Clock out now? You cannot clock in again for this session.', { ok: 'Clock out', tone: 'danger' }))) return;
             await this.punch('out');
@@ -185,9 +206,13 @@ export function registerPunchCard(Alpine) {
             this.error = '';
             this.message = '';
             try {
+                if (action === 'in' && urls.requireSelfie && !this.selfie) {
+                    throw new Error('Take a selfie first, then clock in.');
+                }
                 const fix = await this.getFix(this.session.max_accuracy, 20000);
                 const { challenge } = await post(urls.begin, { action });
-                const data = await post(action === 'in' ? urls.clockIn : urls.clockOut, { challenge, ...fix });
+                const data = await post(action === 'in' ? urls.clockIn : urls.clockOut, { challenge, ...fix, ...(action === 'in' && this.selfie ? { selfie: this.selfie } : {}) });
+                if (action === 'in') this.selfie = null;
                 this.status = data.status;
                 this.message = data.message;
                 if (action === 'in') {
@@ -204,16 +229,45 @@ export function registerPunchCard(Alpine) {
             }
         },
 
+        /**
+         * The position to send: rough fixes (Wi-Fi / cell, often 100 m+ off) are dropped when good
+         * GPS fixes exist, and the good ones from the last 45 s are blended, weighted by accuracy,
+         * so one jumpy reading can't make someone look outside.
+         */
+        steadyFix() {
+            const now = Date.now();
+            this.recent = (this.recent ?? []).filter((f) => now - f.recorded_at < 90000);
+            if (!this.recent.length) return null;
+            const limit = Math.max(30, this.session?.max_accuracy ?? 50);
+            const good = this.recent.filter((f) => f.accuracy <= limit && now - f.recorded_at < 45000);
+            if (!good.length) return this.recent.reduce((a, b) => (b.accuracy < a.accuracy ? b : a));
+            let w = 0, lat = 0, lng = 0;
+            for (const f of good) {
+                const k = 1 / (f.accuracy * f.accuracy);
+                w += k;
+                lat += f.latitude * k;
+                lng += f.longitude * k;
+            }
+            return {
+                latitude: lat / w,
+                longitude: lng / w,
+                accuracy: Math.max(3, Math.min(...good.map((f) => f.accuracy))),
+                recorded_at: Math.max(...good.map((f) => f.recorded_at)),
+            };
+        },
+
         startTracking() {
             if (!this.geoSupported || this.watchId !== null) return;
+            this.recent = [];
             this.watchId = navigator.geolocation.watchPosition(
                 (pos) => {
-                    this.fix = {
+                    this.recent.push({
                         latitude: pos.coords.latitude,
                         longitude: pos.coords.longitude,
                         accuracy: pos.coords.accuracy,
                         recorded_at: pos.timestamp || Date.now(),
-                    };
+                    });
+                    this.fix = this.steadyFix();
                     this.permission = 'granted';
                 },
                 (err) => {
@@ -222,7 +276,7 @@ export function registerPunchCard(Alpine) {
                         this.sendPing({ permissionDenied: true });
                     }
                 },
-                { enableHighAccuracy: true, maximumAge: 15000, timeout: 30000 },
+                { enableHighAccuracy: true, maximumAge: 5000, timeout: 30000 },
             );
             const every = Math.max(20, this.session?.heartbeat ?? 60) * 1000;
             clearInterval(this.heartbeatTimer);

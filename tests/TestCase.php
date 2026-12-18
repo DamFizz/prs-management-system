@@ -35,6 +35,8 @@ abstract class TestCase extends BaseTestCase
 
         // Most tests exercise features behind login; PasskeyTest switches this back on.
         Setting::put('auth.require_passkey', false);
+        // Most tests clock in without a camera; SelfieAndLiveMapTest switches this back on.
+        Setting::put('attendance.require_selfie', false);
     }
 
     /**

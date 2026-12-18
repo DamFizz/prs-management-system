@@ -11,7 +11,7 @@ use Illuminate\Support\Carbon;
 #[Fillable([
     'session_id', 'user_id', 'state', 'clock_in_at', 'clock_in_lat', 'clock_in_lng', 'clock_in_accuracy_m', 'clock_in_distance_m',
     'clock_out_at', 'clock_out_lat', 'clock_out_lng', 'clock_out_accuracy_m', 'clock_out_distance_m', 'auto_clocked_out',
-    'last_ping_at', 'last_inside_at', 'last_distance_m', 'last_accuracy_m', 'pending_outside_since',
+    'last_ping_at', 'last_inside_at', 'last_distance_m', 'last_accuracy_m', 'last_lat', 'last_lng', 'selfie_file_id', 'pending_outside_since',
     'outside_seconds', 'unverified_seconds', 'ponteng_flagged_at', 'device_hash', 'location_permission_lost',
     'is_flagged', 'flag_reasons',
 ])]
@@ -65,6 +65,11 @@ class AttendanceRecord extends Model
     public function session(): BelongsTo
     {
         return $this->belongsTo(AttendanceSession::class, 'session_id');
+    }
+
+    public function selfie(): BelongsTo
+    {
+        return $this->belongsTo(StoredFile::class, 'selfie_file_id');
     }
 
     public function user(): BelongsTo

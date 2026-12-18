@@ -41,6 +41,7 @@ final class Access
             'attendance.punch' => 'Clock in and out (for facilitators)',
             'attendance.toggle' => 'Start and end the punch card',
             'attendance.monitor' => 'Watch live attendance and see records',
+            'attendance.map' => 'See where clocked-in people are on the live map (and their selfies)',
             'attendance.incidents.review' => 'Confirm or dismiss ponteng alerts',
             'attendance.locations.manage' => 'Set the clock-in locations',
         ],
@@ -88,7 +89,7 @@ final class Access
 
         // MT run the program day to day, without the system settings. They are students too, so
         // they can pay for program items (shirts etc.).
-        $mt = [...array_values(array_diff($teacher, ['settings.manage', 'payments.remind'])), 'payments.submit'];
+        $mt = [...array_values(array_diff($teacher, ['settings.manage', 'payments.remind', 'attendance.map'])), 'payments.submit'];
 
         return [
             self::ADMIN => array_values(array_diff(self::allPermissions(), self::PARTICIPANT_ONLY)),

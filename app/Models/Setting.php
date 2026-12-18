@@ -13,6 +13,7 @@ class Setting extends Model
     public const DEFAULTS = [
         // The everyday choices (shown first). The rest is under "Advanced".
         'registration.require_approval' => ['value' => false, 'type' => 'bool', 'label' => 'New sign-ups wait for approval before they can log in', 'simple' => true],
+        'attendance.require_selfie' => ['value' => true, 'type' => 'bool', 'label' => 'Take a selfie before clocking in', 'simple' => true],
         'auth.require_passkey' => ['value' => true, 'type' => 'bool', 'label' => 'Offer fingerprint / Face ID login after signing in', 'simple' => true],
         'attendance.radius_m' => ['value' => 80, 'type' => 'int', 'label' => 'How close to the hall people must be to clock in', 'unit' => 'metres', 'simple' => true],
         'attendance.absence_threshold_min' => ['value' => 20, 'type' => 'int', 'label' => 'Time away before someone is flagged as ponteng', 'unit' => 'minutes', 'simple' => true],

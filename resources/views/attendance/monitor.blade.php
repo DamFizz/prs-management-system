@@ -99,6 +99,17 @@
 
             <template x-if="error"><p class="mb-3 text-sm text-red-600" x-text="error"></p></template>
 
+            @can('attendance.map')
+                <div class="card mb-4 overflow-hidden" x-data="liveMap">
+                    <div class="flex items-center justify-between gap-3 px-4 py-3">
+                        <p class="text-sm"><span class="font-semibold text-ink">Live map</span> <span class="text-muted">· <span x-text="shown"></span> clocked in</span></p>
+                        <button type="button" class="btn-secondary btn-sm" @click="recenter()"><x-icon name="pin" class="size-4" /> Show all</button>
+                    </div>
+                    <div x-ref="map" class="h-80 w-full sm:h-[26rem]"></div>
+                    <p class="px-4 py-2 text-xs text-muted">Only people clocked in right now. Nobody is tracked before clock-in or after clock-out. <span class="whitespace-nowrap"><span class="inline-block size-2 rounded-full bg-[#16a34a]"></span> inside</span> · <span class="whitespace-nowrap"><span class="inline-block size-2 rounded-full bg-[#f59e0b]"></span> outside</span> · <span class="whitespace-nowrap"><span class="inline-block size-2 rounded-full bg-[#e5484d]"></span> ponteng?</span> · <span class="whitespace-nowrap"><span class="inline-block size-2 rounded-full bg-[#8b8799]"></span> no signal</span></p>
+                </div>
+            @endcan
+
             <div class="mb-4 flex flex-wrap gap-2">
                 @foreach (['all' => 'All', 'present' => 'Present', 'away' => 'Outside', 'ponteng' => 'Suspected ponteng', 'signal' => 'Signal lost', 'out' => 'Clocked out'] as $key => $label)
                     <button type="button" @click="filter = '{{ $key }}'" class="tab" :class="filter === '{{ $key }}' && 'tab-active'">

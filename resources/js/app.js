@@ -13,6 +13,7 @@ import { registerTableStack } from './table-stack';
 import { registerLive } from './live';
 import { registerFeel } from './feel';
 import { registerConfirm } from './confirm';
+import { registerLiveMap } from './live-map';
 
 Alpine.plugin(sort);
 Alpine.plugin(collapse);
@@ -25,6 +26,7 @@ registerPasskeys(Alpine);
 registerTheme(Alpine);
 registerPaymentOrder(Alpine);
 registerLive(Alpine);
+registerLiveMap(Alpine);
 
 window.Alpine = Alpine;
 window.prsRememberEmail = rememberEmail;

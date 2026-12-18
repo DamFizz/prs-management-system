@@ -2,10 +2,12 @@
 
 namespace App\Services;
 
+use App\Models\AttendanceRecord;
 use App\Models\AttendanceSession;
 use App\Models\LocationPing;
 use App\Models\PaymentSubmission;
 use App\Models\Setting;
+use App\Models\StoredFile;
 use App\Models\TelegramLinkCode;
 use App\Notifications\PaymentsPendingReminder;
 use App\Services\Attendance\AttendanceService;
@@ -60,6 +62,13 @@ class MaintenanceService
         if (Cache::add('prs.daily-cleanup', true, now()->addDay())) {
             $result['purged'] = LocationPing::where('received_at', '<', now()->subDays(Setting::int('attendance.ping_retention_days')))->delete();
             TelegramLinkCode::where('expires_at', '<', now()->subDay())->delete();
+            // Clock-in selfies are kept as long as the raw location logs, then erased.
+            $old = AttendanceRecord::whereNotNull('selfie_file_id')->where('clock_in_at', '<', now()->subDays(Setting::int('attendance.ping_retention_days')));
+            $files = (clone $old)->pluck('selfie_file_id')->all();
+            if ($files) {
+                (clone $old)->update(['selfie_file_id' => null]);
+                StoredFile::whereIn('id', $files)->delete();
+            }
         }
 
         return $result;

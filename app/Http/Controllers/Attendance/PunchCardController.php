@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Attendance;
 use App\Http\Controllers\Controller;
 use App\Models\AbsencePeriod;
 use App\Models\AttendanceSession;
+use App\Models\Setting;
+use App\Models\StoredFile;
 use App\Models\User;
 use App\Services\Attendance\AbsenceTracker;
 use App\Services\Attendance\AttendanceService;
@@ -104,13 +106,46 @@ class PunchCardController extends Controller
     public function clockIn(Request $request): JsonResponse
     {
         $session = $this->activeSession();
+        $selfie = $this->selfie($request);
         $reading = $this->reading($request, 'in', $session);
         $record = $this->attendance->clockIn($request->user(), $session, $reading, $this->deviceHash($request));
+
+        if ($selfie) {
+            $record->update(['selfie_file_id' => StoredFile::create($selfie)->id]);
+        }
 
         return response()->json([
             'message' => 'Clocked in at '.$record->clock_in_at->format('g:i A').'. Keep this page open during the program.',
             'status' => $this->statusPayload($request->user()),
         ]);
+    }
+
+    /**
+     * The clock-in selfie: a small JPEG made on the phone (about 480 px). Required unless switched
+     * off in Settings.
+     *
+     * @return array{original_name: string, mime: string, size: int, data: string}|null
+     */
+    private function selfie(Request $request): ?array
+    {
+        $raw = (string) $request->input('selfie', '');
+        $required = (bool) Setting::get('attendance.require_selfie');
+
+        if ($raw === '') {
+            if ($required) {
+                throw ValidationException::withMessages(['selfie' => 'Take a selfie first, then clock in.']);
+            }
+
+            return null;
+        }
+
+        $bytes = str_starts_with($raw, 'data:image/jpeg;base64,') ? base64_decode(substr($raw, 23), true) : false;
+        $info = $bytes !== false && strlen($bytes) <= 600_000 ? @getimagesizefromstring($bytes) : false;
+        if (! $info || $info[2] !== IMAGETYPE_JPEG) {
+            throw ValidationException::withMessages(['selfie' => 'That selfie could not be read. Take it again.']);
+        }
+
+        return ['original_name' => 'selfie-'.now()->format('Ymd-His').'.jpg', 'mime' => 'image/jpeg', 'size' => strlen($bytes), 'data' => base64_encode($bytes)];
     }
 
     public function clockOut(Request $request): JsonResponse

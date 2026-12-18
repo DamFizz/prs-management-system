@@ -30,6 +30,8 @@ use App\Http\Controllers\TentativeController;
 use App\Http\Controllers\WebAuthn\WebAuthnLoginController;
 use App\Http\Controllers\WebAuthn\WebAuthnRegisterController;
 use App\Http\Controllers\WhatsAppController;
+use App\Models\AttendanceRecord;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => redirect()->route(auth()->check() ? 'dashboard' : 'login'));
@@ -94,6 +96,13 @@ Route::middleware('auth')->group(function () {
     // ---- Attendance -------------------------------------------------------------------------
     Route::prefix('attendance')->name('attendance.')->group(function () {
         Route::get('/', [PunchCardController::class, 'index'])->name('index');
+
+        Route::get('/records/{record}/selfie', function (Request $request, AttendanceRecord $record) {
+            abort_unless($record->user_id === $request->user()->id || $request->user()->can('attendance.map') || $request->user()->can('attendance.monitor'), 403);
+            abort_unless($record->selfie, 404);
+
+            return $record->selfie->response(false, 'selfie.jpg');
+        })->name('records.selfie');
 
         Route::middleware('permission:attendance.punch')->group(function () {
             Route::get('/status', [PunchCardController::class, 'status'])->middleware('throttle:60,1')->name('status');

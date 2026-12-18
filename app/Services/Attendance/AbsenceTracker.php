@@ -89,6 +89,8 @@ class AbsenceTracker
         if ($ping->distance_m !== null) {
             $record->last_distance_m = $ping->distance_m;
             $record->last_accuracy_m = $ping->accuracy_m;
+            $record->last_lat = $ping->latitude;
+            $record->last_lng = $ping->longitude;
         }
 
         $openOutside = $record->openAbsence(AbsencePeriod::OUTSIDE);

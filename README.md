@@ -10,7 +10,7 @@ A web app for running a student organisation's programme: members, GPS attendanc
 |---|---|
 | Members | Self-registration, approval, suspension, roles (Admin, Teacher, MT, Facilitator), password resets, permanent deletion |
 | Roles & permissions | Every feature is a permission; roles get sensible defaults and the admin can change them per role or per person |
-| Punch card | Clock in/out inside a geofence (a circle or a drawn hall outline), live attendance monitor, roll calls, ponteng alerts, attendance reports |
+| Punch card | Clock in/out inside a geofence (a circle or a drawn hall outline) with a selfie, live attendance monitor and live map for teachers, roll calls, ponteng alerts, attendance reports; nobody is tracked before clock-in or after clock-out |
 | Tentative | Programme schedule with a day-by-day timeline and Now/Next highlight |
 | Payments | Payment categories with options (e.g. shirt type and size), online payment via ToyyibPay or Billplz, DuitNow QR, manual QR with receipt upload, verification, payment lists and collection totals; admins and teachers can remind the reviewers about waiting payments |
 | Notifications | Real-time in-app alerts, phone push notifications, Telegram and WhatsApp (free, through CallMeBot); one-tap WhatsApp reminders and announcement sharing |

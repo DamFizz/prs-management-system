@@ -177,6 +177,8 @@ class AttendanceService
                 'last_inside_at' => $now,
                 'last_distance_m' => $distance,
                 'last_accuracy_m' => (int) round($reading->accuracy),
+                'last_lat' => $reading->latitude,
+                'last_lng' => $reading->longitude,
                 'device_hash' => $deviceHash,
             ]);
             $record->addFlags(...$flags);

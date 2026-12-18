@@ -5,6 +5,7 @@
             'clockIn' => route('attendance.clock-in'),
             'clockOut' => route('attendance.clock-out'),
             'ping' => route('attendance.ping'),
+            'requireSelfie' => (bool) \App\Models\Setting::get('attendance.require_selfie'),
         ]))" class="mx-auto max-w-xl">
 
         <x-page-header title="Punch Card">
@@ -67,6 +68,18 @@
                         <template x-if="!record">
                             <div>
                                 <p class="text-sm text-muted">You are not clocked in yet.</p>
+                                @if (\App\Models\Setting::get('attendance.require_selfie'))
+                                    {{-- Step 1: a selfie (front camera). Step 2: clock in. --}}
+                                    <label class="mx-auto mt-4 flex w-fit cursor-pointer items-center gap-3 rounded-[14px] bg-fill px-3 py-2 text-left transition active:scale-[0.98]">
+                                        <input type="file" accept="image/*" capture="user" class="sr-only" @change="takeSelfie($event)">
+                                        <template x-if="selfie"><img :src="selfie" alt="Your selfie" class="size-12 rounded-full object-cover ring-2 ring-primary"></template>
+                                        <template x-if="!selfie"><span class="grid size-12 place-items-center rounded-full bg-card text-brand-700"><x-icon name="user" class="size-6" /></span></template>
+                                        <span>
+                                            <span class="block text-sm font-semibold text-ink" x-text="selfie ? 'Selfie ready' : '1. Take a selfie'"></span>
+                                            <span class="block text-xs text-muted" x-text="selfie ? 'Tap to take it again' : 'Needed before you clock in'"></span>
+                                        </span>
+                                    </label>
+                                @endif
                                 <button type="button" @click="clockIn()" :disabled="busy"
                                         class="mx-auto mt-4 grid size-36 place-items-center rounded-full bg-primary text-on-primary shadow-lg shadow-black/20 transition hover:bg-primary-hover disabled:opacity-60">
                                     <span class="flex flex-col items-center gap-1">

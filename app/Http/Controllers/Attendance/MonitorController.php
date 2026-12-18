@@ -56,8 +56,9 @@ class MonitorController extends Controller
      * Polled by the live board every 15 seconds. Running the sweep here means suspected ponteng is
      * detected even while the facilitator's phone is asleep.
      */
-    public function data(): JsonResponse
+    public function data(Request $request): JsonResponse
     {
+        $canMap = $request->user()->can('attendance.map');
         $session = AttendanceSession::current();
 
         if (! $session) {
@@ -76,6 +77,7 @@ class MonitorController extends Controller
 
         return response()->json([
             'session' => ['id' => $session->id, 'title' => $session->title, 'threshold' => $session->absence_threshold_min],
+            'map' => $canMap ? ['lat' => (float) $session->latitude, 'lng' => (float) $session->longitude, 'radius' => (int) $session->radius_m, 'boundary' => $session->boundary] : null,
             'counts' => [
                 'present' => $records->whereIn('state', [AttendanceRecord::PRESENT, AttendanceRecord::RETURNED])->count(),
                 'away' => $records->whereIn('state', [AttendanceRecord::OUTSIDE, AttendanceRecord::TEMPORARY_ABSENCE])->count(),
@@ -101,6 +103,10 @@ class MonitorController extends Controller
                 'permission_lost' => $r->location_permission_lost,
                 'flags' => array_map([Flags::class, 'label'], $r->flag_reasons ?? []),
                 'url' => route('attendance.records.show', $r),
+                'selfie' => $r->selfie_file_id ? route('attendance.records.selfie', $r) : null,
+                // Only while clocked in: once they clock out (or the session ends) there's no dot.
+                'lat' => $canMap && $r->isOpen() && $r->last_lat !== null ? (float) $r->last_lat : null,
+                'lng' => $canMap && $r->isOpen() && $r->last_lng !== null ? (float) $r->last_lng : null,
             ]),
             'not_in' => $notIn->pluck('name'),
             'roll_call' => $rollCall ? [
