@@ -22,7 +22,7 @@
                                 <div class="flex items-center gap-2">
                                     <a href="{{ route('members.show', $u) }}" class="btn-ghost btn-sm">View</a>
                                     @if (! $u->is(auth()->user()) && $u->level() <= auth()->user()->level())
-                                        <form method="POST" action="{{ route('members.destroy', $u) }}" onsubmit="return confirm('Delete this extra account ({{ addslashes($u->email) }})? This is permanent and cannot be undone.')">
+                                        <form method="POST" action="{{ route('members.destroy', $u) }}" data-confirm="Delete this extra account ({{ $u->email }})? This is permanent and cannot be undone.">
                                             @csrf @method('DELETE')
                                             <button class="btn-ghost btn-sm text-red-600"><x-icon name="trash" class="size-4" /> Delete</button>
                                         </form>

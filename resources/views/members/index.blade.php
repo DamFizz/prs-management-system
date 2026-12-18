@@ -23,7 +23,7 @@
     @php($bulk = $canManage)
     <div class="card" x-data="{ picked: 0, recount() { this.picked = this.$root.querySelectorAll('[data-pick]:checked').length } }">
         @if ($bulk)
-            <form id="bulk-delete" method="POST" action="{{ route('members.bulk-destroy') }}" onsubmit="return confirm('Delete the ticked accounts permanently? Their attendance and payments are erased too. This cannot be undone.')">@csrf</form>
+            <form id="bulk-delete" method="POST" action="{{ route('members.bulk-destroy') }}" data-confirm="Delete the ticked accounts permanently? Their attendance and payments are erased too. This cannot be undone.">@csrf</form>
         @endif
         <form class="flex flex-col gap-3 border-b border-line p-4">
             <div class="flex flex-wrap gap-2">
@@ -91,7 +91,7 @@
                                         @if ($canTouch)
                                             <a href="{{ route('members.edit', $m) }}" class="btn-ghost btn-sm !px-2 xl:!px-3" title="Edit"><x-icon name="edit" class="size-4" /><span class="hidden xl:inline">Edit</span></a>
                                             @unless ($m->is(auth()->user()))
-                                                <form method="POST" action="{{ route('members.destroy', $m) }}" class="inline" onsubmit="return confirm('Delete {{ addslashes($m->name) }}\'s account permanently? Their attendance and payments are erased too. This cannot be undone.')">
+                                                <form method="POST" action="{{ route('members.destroy', $m) }}" class="inline" data-confirm="Delete {{ $m->name }}'s account permanently? Their attendance and payments are erased too. This cannot be undone.">
                                                     @csrf @method('DELETE')
                                                     <button class="btn-ghost btn-sm !px-2 text-red-600 hover:bg-red-50 xl:!px-3 {{ $bulk ? '!hidden sm:!inline-flex' : '' }}" title="Delete"><x-icon name="trash" class="size-4" /><span class="hidden xl:inline">Delete</span></button>
                                                 </form>

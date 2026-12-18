@@ -175,7 +175,7 @@ export function registerPunchCard(Alpine) {
         },
 
         async clockOut() {
-            if (!confirm('Clock out now? You cannot clock in again for this session.')) return;
+            if (!(await window.prsConfirm('Clock out now? You cannot clock in again for this session.', { ok: 'Clock out', tone: 'danger' }))) return;
             await this.punch('out');
         },
 

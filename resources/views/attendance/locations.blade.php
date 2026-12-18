@@ -131,7 +131,7 @@
                                 <button class="btn-primary btn-sm">Save</button>
                             </div>
                         </form>
-                        <form method="POST" action="{{ route('attendance.locations.destroy', $location) }}" class="mt-2" onsubmit="return confirm('Delete this location permanently? Past sessions keep their attendance.')">
+                        <form method="POST" action="{{ route('attendance.locations.destroy', $location) }}" class="mt-2" data-confirm="Delete this location permanently? Past sessions keep their attendance.">
                             @csrf @method('DELETE')
                             <button class="btn-ghost btn-sm text-red-600"><x-icon name="trash" class="size-4" /> Remove</button>
                         </form>

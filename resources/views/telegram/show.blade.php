@@ -11,7 +11,7 @@
                     <p class="font-semibold text-ink">Connected</p>
                     <p class="text-sm text-muted">{{ $link->telegram_username ? '@'.$link->telegram_username.' · ' : '' }}since {{ $link->linked_at->format('j M Y') }}</p>
                 </div>
-                <form method="POST" action="{{ route('telegram.unlink') }}" onsubmit="return confirm('Disconnect Telegram?')">
+                <form method="POST" action="{{ route('telegram.unlink') }}" data-confirm="Disconnect Telegram?">
                     @csrf @method('DELETE')
                     <button class="btn-secondary btn-sm">Disconnect</button>
                 </form>

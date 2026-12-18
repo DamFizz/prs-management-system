@@ -65,7 +65,7 @@
                             <textarea id="rejection_reason" name="rejection_reason" rows="2" class="input" :required="decision === 'rejected'" placeholder="e.g. Amount does not match, receipt unclear…">{{ old('rejection_reason') }}</textarea>
                         </div>
                         <div class="grid grid-cols-2 gap-2">
-                            <button name="decision" value="approved" class="btn-primary" @click="decision = 'approved'" onclick="return confirm('Approve this payment?')">
+                            <button name="decision" value="approved" class="btn-primary" @click="decision = 'approved'" data-confirm="Approve this payment?">
                                 <x-icon name="check" class="size-4" /> Approve
                             </button>
                             <button type="button" x-show="decision !== 'rejected'" class="btn-secondary text-red-600" @click="decision = 'rejected'">Reject…</button>
@@ -80,7 +80,7 @@
 
             @if (auth()->user()->can('payments.manage') && ! $lockedByRank)
                 <form method="POST" action="{{ route('finance.submissions.destroy', $submission) }}"
-                      onsubmit="return confirm('Delete this payment permanently? The receipt is erased too and it cannot be undone.{{ $submission->status === 'approved' ? ' It will no longer count as paid.' : '' }}')">
+                      data-confirm="Delete this payment permanently? The receipt is erased too and it cannot be undone.{{ $submission->status === 'approved' ? ' It will no longer count as paid.' : '' }}">
                     @csrf @method('DELETE')
                     <button class="btn-danger w-full"><x-icon name="trash" class="size-4" /> Delete this payment</button>
                     <p class="mt-1.5 text-center text-xs text-muted">For a wrong upload, a test or a duplicate.{{ $submission->status === 'approved' ? ' The person will show as not paid again.' : '' }}</p>

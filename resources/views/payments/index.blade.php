@@ -5,31 +5,55 @@
         @forelse ($categories as $row)
             @php($c = $row['category'])
             @php($meta = \App\Models\PaymentSubmission::STATUSES[$row['status']])
-            <div class="card card-body flex flex-col">
-                <div class="flex items-start justify-between gap-3">
-                    <div>
-                        <p class="font-semibold text-ink">{{ $c->name }}</p>
-                        @if ($c->description) <p class="text-sm text-muted">{{ $c->description }}</p> @endif
+            @php($open = in_array($row['status'], ['unpaid', 'rejected'], true))
+            @php($groups = $c->optionGroups())
+            @php([$priceLabel, $price] = match (true) {
+                $row['submission'] && ! $open => ['Paid', (float) $row['submission']->amount],
+                $row['recorded'] && $row['outstanding'] > 0 => ['Balance to pay', (float) $row['outstanding']],
+                $groups !== [] => ['From', $c->startingPrice()],
+                default => ['Amount', (float) $c->amount],
+            })
+            <a href="{{ route('payments.show', $c) }}" class="card flex flex-col p-4 transition active:scale-[0.99] sm:p-5">
+                <div class="flex items-start gap-3">
+                    <div class="min-w-0 flex-1">
+                        <p class="text-[17px] font-semibold leading-snug text-ink">{{ $c->name }}</p>
+                        @if ($c->description)
+                            <p class="mt-1 line-clamp-2 whitespace-pre-line text-sm text-muted">{{ $c->description }}</p>
+                        @endif
                     </div>
-                    <x-badge :tone="$meta['tone']">{{ $meta['label'] }}</x-badge>
+                    <x-badge :tone="$meta['tone']" class="mt-0.5 shrink-0">{{ $meta['label'] }}</x-badge>
                 </div>
-                <p class="mt-4 text-2xl font-semibold text-brand-900">{{ $row['submission'] && ! in_array($row['status'], ['unpaid', 'rejected'], true) ? 'RM '.number_format((float) $row['submission']->amount, 2) : ($row['recorded'] && $row['outstanding'] > 0 ? 'RM '.number_format($row['outstanding'], 2) : $c->priceLabel()) }}</p>
-                @if ($row['recorded'])
-                    <p class="text-xs text-muted">{{ $row['outstanding'] > 0 ? 'Balance — RM '.number_format((float) $c->amount - $row['outstanding'], 2).' already recorded by the finance team' : 'Recorded as paid by the finance team' }}</p>
+
+                @if ($open && $groups !== [])
+                    {{-- The choices people pick from, at a glance --}}
+                    <div class="mt-3 flex flex-wrap gap-1.5">
+                        @foreach (array_slice($groups[0]['choices'], 0, 4) as $choice)
+                            <span class="rounded-lg bg-fill px-2.5 py-1 text-[13px] text-ink">{{ $choice['label'] }} <span class="text-muted tabular-nums">RM {{ number_format((float) $c->amount + (float) $choice['price'], 0) }}</span></span>
+                        @endforeach
+                        @if (count($groups[0]['choices']) > 4 || count($groups) > 1)
+                            <span class="rounded-lg px-1 py-1 text-[13px] text-muted">+ {{ count($groups) > 1 ? strtolower($groups[1]['name']) : 'more' }}</span>
+                        @endif
+                    </div>
                 @endif
-                @if ($row['submission']?->items && ! in_array($row['status'], ['unpaid', 'rejected'], true)) <p class="text-xs text-muted">{{ $row['submission']->itemsSummary() }}</p> @endif
-                @if ($c->due_date) <p class="text-xs text-muted">Due {{ $c->due_date->format('j M Y') }}</p> @endif
+
                 @if ($row['status'] === 'rejected' && $row['submission']?->rejection_reason)
-                    <p class="mt-3 rounded-md bg-red-50 px-3 py-2 text-xs text-red-700">Rejected: {{ $row['submission']->rejection_reason }}</p>
+                    <p class="mt-3 rounded-xl bg-red-50 px-3 py-2 text-[13px] text-red-700">Rejected: {{ $row['submission']->rejection_reason }}</p>
                 @endif
-                <div class="mt-auto pt-4">
-                    @if (in_array($row['status'], ['unpaid', 'rejected'], true))
-                        <a href="{{ route('payments.show', $c) }}" class="btn-secondary w-full">{{ $row['status'] === 'rejected' ? 'Pay Again' : 'Pay' }}</a>
-                    @else
-                        <a href="{{ route('payments.show', $c) }}" class="btn-secondary w-full">View</a>
-                    @endif
+                @if ($row['submission']?->items && ! $open)
+                    <p class="mt-2 text-[13px] text-muted">{{ $row['submission']->itemsSummary() }}</p>
+                @endif
+
+                <div class="mt-auto flex items-end justify-between gap-3 pt-4">
+                    <div class="min-w-0">
+                        <p class="text-xs text-muted">{{ $priceLabel }}@if ($c->due_date && $open) · due {{ $c->due_date->format('j M') }}@endif</p>
+                        <p class="text-[22px] font-semibold leading-tight text-ink tabular-nums">RM {{ number_format($price, 2) }}</p>
+                        @if ($row['recorded'])
+                            <p class="text-xs text-muted">{{ $row['outstanding'] > 0 ? 'RM '.number_format((float) $c->amount - $row['outstanding'], 2).' already recorded' : 'Recorded as paid by the finance team' }}</p>
+                        @endif
+                    </div>
+                    <span class="{{ $open ? 'btn-primary' : 'btn-secondary' }} btn-sm px-4">{{ $open ? ($row['status'] === 'rejected' ? 'Pay again' : 'Pay') : 'View' }}</span>
                 </div>
-            </div>
+            </a>
         @empty
             <div class="card sm:col-span-2"><x-empty icon="wallet" title="No payments at the moment" text="Payments set by the finance team will appear here." /></div>
         @endforelse

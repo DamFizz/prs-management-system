@@ -91,7 +91,7 @@
                                     </form>
                                 @endif
                             </div>
-                            <form method="POST" action="{{ route('finance.roster.destroy', $e) }}" class="ml-auto" onsubmit="return confirm('Remove {{ addslashes($e->name) }} from this list?')">@csrf @method('DELETE') <button class="btn-ghost btn-sm !px-2 text-red-600" title="Remove"><x-icon name="trash" class="size-4" /></button></form>
+                            <form method="POST" action="{{ route('finance.roster.destroy', $e) }}" class="ml-auto" data-confirm="Remove {{ $e->name }} from this list?">@csrf @method('DELETE') <button class="btn-ghost btn-sm !px-2 text-red-600" title="Remove"><x-icon name="trash" class="size-4" /></button></form>
                         </div>
                     </li>
                 @endforeach

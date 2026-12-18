@@ -72,8 +72,8 @@ function optionEditor({ groups, template }) {
         removeChoice(g, c) {
             this.groups[g].choices.splice(c, 1);
         },
-        useShirtTemplate() {
-            if (this.groups.length && !confirm('Replace the current options with the shirt template?')) return;
+        async useShirtTemplate() {
+            if (this.groups.length && !(await window.prsConfirm('Replace the current options with the shirt template?'))) return;
             this.groups = template.map((g) => ({ name: g.name, choices: g.choices.map((c) => ({ ...c })) }));
             const amount = document.getElementById('amount');
             if (amount) amount.value = '0';

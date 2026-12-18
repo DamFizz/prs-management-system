@@ -31,7 +31,7 @@
                     <p class="text-xs text-muted">{{ $selected->users_count }} {{ \Illuminate\Support\Str::plural('person', $selected->users_count) }} · {{ count($has) }} of {{ count($A::allPermissions()) }} permissions on</p>
                 </div>
                 @unless (in_array($selected->name, $A::CORE, true))
-                    <button type="submit" form="delete-role" class="btn-ghost btn-sm text-red-600 hover:bg-red-50" onclick="return confirm('Delete this role permanently?')"><x-icon name="trash" class="size-4" /> Delete role</button>
+                    <button type="submit" form="delete-role" class="btn-ghost btn-sm text-red-600 hover:bg-red-50" data-confirm="Delete this role permanently?"><x-icon name="trash" class="size-4" /> Delete role</button>
                 @endunless
             </div>
 
@@ -58,7 +58,7 @@
             <div class="sticky bottom-20 z-10 flex flex-wrap items-center gap-2 rounded-b-2xl bg-card/95 p-4 backdrop-blur sm:px-5 lg:bottom-0">
                 <button class="btn-primary flex-1 sm:flex-none" :class="dirty && 'animate-pop'">Save {{ $A::roleLabel($selected->name) }}</button>
                 @if (isset($defaults[$selected->name]))
-                    <button name="reset" value="1" class="btn-ghost" onclick="return confirm('Put this role back to the standard permissions?')">Reset to standard</button>
+                    <button name="reset" value="1" class="btn-ghost" data-confirm="Put this role back to the standard permissions?">Reset to standard</button>
                 @endif
             </div>
         </form>

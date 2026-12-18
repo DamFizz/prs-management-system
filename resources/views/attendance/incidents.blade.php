@@ -9,7 +9,7 @@
         @endforeach
         @can('attendance.incidents.review')
             @if ($incidents->total())
-                <form method="POST" action="{{ route('attendance.incidents.clear-all') }}" onsubmit="return confirm('Clear all {{ $incidents->total() }} incident(s) shown here? They will disappear from every list.')">
+                <form method="POST" action="{{ route('attendance.incidents.clear-all') }}" data-confirm="Clear all {{ $incidents->total() }} incident(s) shown here? They will disappear from every list.">
                     @csrf
                     <input type="hidden" name="status" value="{{ $status }}">
                     <input type="hidden" name="type" value="{{ $type }}">
@@ -58,7 +58,7 @@
                         <div class="flex flex-wrap gap-2">
                             <button name="decision" value="confirmed" class="btn-danger btn-sm">Confirm violation</button>
                             <button name="decision" value="dismissed" class="btn-secondary btn-sm">Dismiss</button>
-                            <button formaction="{{ route('attendance.incidents.clear', $incident) }}" class="btn-ghost btn-sm text-red-600" onclick="return confirm('Clear this incident? It will disappear from every list.')"><x-icon name="trash" class="size-4" /> Clear</button>
+                            <button formaction="{{ route('attendance.incidents.clear', $incident) }}" class="btn-ghost btn-sm text-red-600" data-confirm="Clear this incident? It will disappear from every list."><x-icon name="trash" class="size-4" /> Clear</button>
                             @if ($incident->status !== 'open')
                                 <button name="decision" value="open" class="btn-ghost btn-sm">Re-open</button>
                             @endif

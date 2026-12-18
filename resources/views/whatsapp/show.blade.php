@@ -9,7 +9,7 @@
                     <p class="font-semibold text-ink">Connected</p>
                     <p class="text-sm text-muted">+{{ $link->phone }} · since {{ $link->linked_at->format('j M Y') }}</p>
                 </div>
-                <form method="POST" action="{{ route('whatsapp.destroy') }}" onsubmit="return confirm('Disconnect WhatsApp alerts?')">
+                <form method="POST" action="{{ route('whatsapp.destroy') }}" data-confirm="Disconnect WhatsApp alerts?">
                     @csrf @method('DELETE')
                     <button class="btn-secondary btn-sm">Disconnect</button>
                 </form>

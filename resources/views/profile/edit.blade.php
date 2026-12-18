@@ -32,7 +32,7 @@
                         <x-icon name="fingerprint" class="size-4 text-brand-700" />
                         <span>{{ $passkey->alias ?? 'Device' }}</span>
                     </div>
-                    <form method="POST" action="{{ route('passkeys.destroy', $passkey->id) }}" onsubmit="return confirm('Remove this device? It will need the password next time.')">
+                    <form method="POST" action="{{ route('passkeys.destroy', $passkey->id) }}" data-confirm="Remove this device? It will need the password next time.">
                         @csrf @method('DELETE')
                         <button class="btn-ghost btn-sm text-red-600" title="Remove"><x-icon name="trash" class="size-4" /></button>
                     </form>

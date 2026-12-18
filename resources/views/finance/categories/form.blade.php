@@ -104,7 +104,7 @@
     </form>
 
     @if ($category->exists)
-        <form method="POST" action="{{ route('finance.categories.destroy', $category) }}" class="mt-4" onsubmit="return confirm('Delete &quot;{{ addslashes($category->name) }}&quot; permanently?{{ ($n = $category->submissions()->count()) ? ' Its '.$n.' payment record(s) and receipts are erased too.' : '' }} This cannot be undone. (To stop new payments but keep the records, switch off Open for payment instead.)')">
+        <form method="POST" action="{{ route('finance.categories.destroy', $category) }}" class="mt-4" data-confirm="Delete &quot;{{ $category->name }}&quot; permanently?{{ ($n = $category->submissions()->count()) ? ' Its '.$n.' payment record(s) and receipts are erased too.' : '' }} This cannot be undone. (To stop new payments but keep the records, switch off Open for payment instead.)">
             @csrf @method('DELETE')
             <button class="btn-ghost btn-sm text-red-600"><x-icon name="trash" class="size-4" /> Delete category</button>
         </form>

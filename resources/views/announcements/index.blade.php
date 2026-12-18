@@ -11,7 +11,7 @@
                             {{ $a->title }}
                         </h2>
                         @if ($canManage)
-                            <form method="POST" action="{{ route('announcements.destroy', $a) }}" onsubmit="return confirm('Delete this announcement?')">
+                            <form method="POST" action="{{ route('announcements.destroy', $a) }}" data-confirm="Delete this announcement?">
                                 @csrf @method('DELETE')
                                 <button class="rounded p-1 text-muted hover:bg-surface hover:text-red-600" aria-label="Delete"><x-icon name="trash" class="size-4" /></button>
                             </form>

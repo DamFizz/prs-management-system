@@ -31,12 +31,12 @@
                 <div class="flex flex-wrap gap-2 border-t border-line px-4 py-3 sm:px-5">
                     <button type="button" class="btn-secondary btn-sm" @click="open = !open">{{ $payOn ? 'Change' : 'Set up' }}</button>
                     @if ($toyyibpay['on'] && ! $toyyibpay['from_server'])
-                        <form method="POST" action="{{ route('admin.settings.toyyibpay-off') }}" onsubmit="return confirm('Turn off online payment? Receipt upload keeps working.')">
+                        <form method="POST" action="{{ route('admin.settings.toyyibpay-off') }}" data-confirm="Turn off online payment? Receipt upload keeps working.">
                             @csrf @method('DELETE')
                             <button class="btn-ghost btn-sm text-red-600 hover:bg-red-50">Turn off</button>
                         </form>
                     @elseif ($billplz['on'] && ! $billplz['from_server'])
-                        <form method="POST" action="{{ route('admin.settings.billplz-off') }}" onsubmit="return confirm('Turn off online payment? Receipt upload keeps working.')">
+                        <form method="POST" action="{{ route('admin.settings.billplz-off') }}" data-confirm="Turn off online payment? Receipt upload keeps working.">
                             @csrf @method('DELETE')
                             <button class="btn-ghost btn-sm text-red-600 hover:bg-red-50">Turn off</button>
                         </form>
@@ -152,7 +152,7 @@
                         <form method="POST" action="{{ route('admin.settings.telegram-test') }}">@csrf <button class="btn-ghost btn-sm">Send me a test</button></form>
                         <form method="POST" action="{{ route('admin.settings.telegram-webhook') }}">@csrf <button class="btn-ghost btn-sm">Reconnect</button></form>
                         @unless ($telegram['from_server'])
-                            <form method="POST" action="{{ route('admin.settings.telegram-off') }}" onsubmit="return confirm('Disconnect the Telegram bot? Nobody will get Telegram alerts.')">
+                            <form method="POST" action="{{ route('admin.settings.telegram-off') }}" data-confirm="Disconnect the Telegram bot? Nobody will get Telegram alerts.">
                                 @csrf @method('DELETE')
                                 <button class="btn-ghost btn-sm text-red-600 hover:bg-red-50">Disconnect</button>
                             </form>
@@ -190,7 +190,7 @@
                 <div class="flex flex-wrap gap-2 border-t border-line px-4 py-3 sm:px-5">
                     <button type="button" class="btn-secondary btn-sm" @click="open = !open">{{ $mail['on'] ? 'Change' : 'Set up' }}</button>
                     @if ($mail['on'] && ! $mail['from_server'])
-                        <form method="POST" action="{{ route('admin.settings.mail-off') }}" onsubmit="return confirm('Turn off email?')">
+                        <form method="POST" action="{{ route('admin.settings.mail-off') }}" data-confirm="Turn off email?">
                             @csrf @method('DELETE')
                             <button class="btn-ghost btn-sm text-red-600 hover:bg-red-50">Turn off</button>
                         </form>
@@ -251,7 +251,7 @@
                             <span x-text="copied ? 'Copied!' : 'Copy'"></span>
                         </button>
                     </div>
-                    <form method="POST" action="{{ route('admin.settings.cron') }}" onsubmit="return confirm('Make a new link? The old one stops working.')">
+                    <form method="POST" action="{{ route('admin.settings.cron') }}" data-confirm="Make a new link? The old one stops working.">
                         @csrf <button class="btn-ghost btn-sm">Make a new link</button>
                     </form>
                 </div>

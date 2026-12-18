@@ -12,6 +12,7 @@ import { registerPaymentOrder } from './payment-order';
 import { registerTableStack } from './table-stack';
 import { registerLive } from './live';
 import { registerFeel } from './feel';
+import { registerConfirm } from './confirm';
 
 Alpine.plugin(sort);
 Alpine.plugin(collapse);
@@ -29,6 +30,7 @@ window.Alpine = Alpine;
 window.prsRememberEmail = rememberEmail;
 Alpine.start();
 registerTableStack();
+registerConfirm();
 registerFeel();
 
 // The service worker only exists so phones can install PRS and receive push notifications.

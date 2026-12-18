@@ -63,11 +63,11 @@
                     @can('attendance.toggle')
                         <form method="POST" action="{{ route('attendance.sessions.roll-call', $session) }}">
                             @csrf
-                            <button class="btn-secondary btn-sm" onclick="return confirm('Send a roll call to every clocked-in facilitator?')"><x-icon name="bell" class="size-4" /> Roll call</button>
+                            <button class="btn-secondary btn-sm" data-confirm="Send a roll call to every clocked-in facilitator?"><x-icon name="bell" class="size-4" /> Roll call</button>
                         </form>
                         <form method="POST" action="{{ route('attendance.sessions.end', $session) }}">
                             @csrf
-                            <button class="btn-danger btn-sm" onclick="return confirm('End the punch card? Everyone still clocked in will be clocked out.')">End session</button>
+                            <button class="btn-danger btn-sm" data-confirm="End the punch card? Everyone still clocked in will be clocked out.">End session</button>
                         </form>
                     @endcan
                 </x-slot:actions>

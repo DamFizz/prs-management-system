@@ -13,9 +13,9 @@
         <div class="card card-body flex items-center justify-between gap-3">
             <div class="min-w-0">
                 @if ($isOrder && $canPay)
-                    <p class="stat-label">Total to pay</p>
-                    <p class="text-3xl font-semibold text-brand-900" x-text="money(total)">RM {{ number_format($category->startingPrice(), 2) }}</p>
-                    <p class="text-xs text-muted">From RM {{ number_format($category->startingPrice(), 2) }} per item</p>
+                    <p class="stat-label" x-text="ready ? 'Total to pay' : 'Price'">Price</p>
+                    <p class="text-3xl font-semibold text-ink tabular-nums" x-text="ready ? money(total) : 'From RM {{ number_format($category->startingPrice(), 2) }}'">From RM {{ number_format($category->startingPrice(), 2) }}</p>
+                    <p class="text-xs text-muted" x-show="ready" x-cloak>From RM {{ number_format($category->startingPrice(), 2) }} per item</p>
                 @elseif ($submission && $submission->items && ! $canPay)
                     <p class="stat-label">Amount paid</p>
                     <p class="text-3xl font-semibold text-brand-900">RM {{ number_format((float) $submission->amount, 2) }}</p>

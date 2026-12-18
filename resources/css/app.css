@@ -1056,3 +1056,87 @@ html.lite::view-transition-new(root) {
         opacity: 0;
     }
 }
+
+/* ---- PRS dialog (in place of the browser's confirm box) ---- */
+.prs-dialog {
+    position: fixed;
+    inset: 0;
+    z-index: 70;
+    display: grid;
+    place-items: center;
+    padding: 16px;
+}
+
+.prs-dialog[hidden] {
+    display: none;
+}
+
+.prs-dialog-dim {
+    position: absolute;
+    inset: 0;
+    background: rgb(15 13 22 / 0.45);
+    opacity: 0;
+    transition: opacity 160ms ease-out;
+}
+
+.prs-dialog-panel {
+    position: relative;
+    width: 100%;
+    max-width: 22rem;
+    padding: 20px 20px 16px;
+    border-radius: 20px;
+    background: var(--color-card);
+    box-shadow: 0 0 0 1px var(--color-line), 0 24px 60px -16px rgb(30 0 99 / 0.35);
+    opacity: 0;
+    transform: scale(0.96) translateY(6px);
+    transition: opacity 160ms ease-out, transform 200ms var(--ease-out-soft);
+}
+
+.prs-dialog.is-open .prs-dialog-dim {
+    opacity: 1;
+}
+
+.prs-dialog.is-open .prs-dialog-panel {
+    opacity: 1;
+    transform: none;
+}
+
+.prs-dialog-title {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--color-ink);
+    text-wrap: balance;
+}
+
+.prs-dialog-body {
+    margin: 6px 0 0;
+    font-size: 15px;
+    line-height: 1.45;
+    color: var(--color-muted);
+}
+
+.prs-dialog-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 18px;
+}
+
+@layer components {
+    .btn-danger-solid {
+        @apply inline-flex min-h-11 select-none items-center justify-center gap-2 rounded-xl bg-red-600 px-5 py-2 text-[15px] font-semibold text-white transition duration-150 hover:bg-red-700 active:scale-[0.97] active:opacity-85;
+    }
+}
+
+.dark .btn-danger-solid {
+    background: #e5484d;
+    color: #fff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .prs-dialog-panel {
+        transform: none;
+    }
+}

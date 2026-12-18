@@ -39,7 +39,7 @@
                             @if ($member->status !== $status)
                                 <form method="POST" action="{{ route('members.status', $member) }}">
                                     @csrf <input type="hidden" name="status" value="{{ $status }}">
-                                    <button class="{{ $status === 'active' ? 'btn-primary' : 'btn-secondary' }} btn-sm" @if ($status !== 'active') onclick="return confirm('{{ $label }} {{ addslashes($member->name) }}? They will be signed out.')" @endif>{{ $label }}</button>
+                                    <button class="{{ $status === 'active' ? 'btn-primary' : 'btn-secondary' }} btn-sm" @if ($status !== 'active') data-confirm="{{ $label }} {{ $member->name }}? They will be signed out." @endif>{{ $label }}</button>
                                 </form>
                             @endif
                         @endforeach
@@ -47,13 +47,13 @@
                     @if ($member->is(auth()->user()))
                         <a href="{{ route('password.change') }}" class="btn-ghost btn-sm"><x-icon name="lock" class="size-4" /> Change my password</a>
                     @else
-                    <form method="POST" action="{{ route('members.reset-password', $member) }}" onsubmit="return confirm('Generate a new temporary password for {{ addslashes($member->name) }}?')">
+                    <form method="POST" action="{{ route('members.reset-password', $member) }}" data-confirm="Generate a new temporary password for {{ $member->name }}?">
                         @csrf
                         <button class="btn-ghost btn-sm"><x-icon name="lock" class="size-4" /> Reset password</button>
                     </form>
                     @endif
                     @unless ($member->is(auth()->user()))
-                        <form method="POST" action="{{ route('members.destroy', $member) }}" class="border-t border-line pt-3" onsubmit="return confirm('Delete {{ addslashes($member->name) }}\'s account? Their attendance and payment history will be kept, and you can restore the account later.')">
+                        <form method="POST" action="{{ route('members.destroy', $member) }}" class="border-t border-line pt-3" data-confirm="Delete {{ $member->name }}'s account permanently? Their attendance and payments are erased too. This cannot be undone.">
                             @csrf @method('DELETE')
                             <button class="btn-ghost btn-sm text-red-600 hover:bg-red-50"><x-icon name="trash" class="size-4" /> Delete account</button>
                         </form>
