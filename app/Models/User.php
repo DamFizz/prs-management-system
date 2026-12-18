@@ -58,6 +58,11 @@ class User extends Authenticatable implements WebAuthnAuthenticatable
         return $this->hasMany(PaymentSubmission::class);
     }
 
+    public function whatsappLink(): HasOne
+    {
+        return $this->hasOne(WhatsAppLink::class);
+    }
+
     public function telegramLink(): HasOne
     {
         return $this->hasOne(TelegramLink::class);

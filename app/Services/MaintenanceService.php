@@ -15,6 +15,10 @@ use Illuminate\Support\Facades\Cache;
 /**
  * Periodic work: ponteng sweep for the active session, pending-payment reminders and cleanup.
  * Triggered by the cron URL in production or `php artisan schedule:work` locally.
+ *
+ * The free database (Neon) sleeps after 5 idle minutes and has a monthly compute limit, so a tick
+ * only touches the database when there is work: a running session, unfinished online bills, an
+ * hourly reminder check and the daily cleanup. A quiet tick costs no database time at all.
  */
 class MaintenanceService
 {
@@ -30,16 +34,26 @@ class MaintenanceService
     {
         $result = ['swept' => false, 'reminder' => false, 'purged' => 0];
 
-        if ($session = AttendanceSession::current()) {
+        if (($id = AttendanceSession::runningId()) && ($session = AttendanceSession::find($id)) && $session->isActive()) {
             $this->attendance->sweep($session);
             $result['swept'] = true;
         }
 
-        $result['reminder'] = $this->remindPendingPayments();
+        // Checking for old pending receipts once an hour is plenty.
+        if (Cache::add('prs.payment-reminder-check', true, now()->addHour())) {
+            $result['reminder'] = $this->remindPendingPayments();
+        }
 
-        // Unfinished online payments: ask ToyyibPay / Billplz again every 5 minutes.
-        if (Cache::add('prs.online-recheck', true, now()->addMinutes(5))) {
-            $result['online_paid'] = $this->payments->recheckOpen();
+        // Unfinished online payments (paid by QR in another app, never came back): ask ToyyibPay /
+        // Billplz again — every 10 minutes for new bills, hourly for older ones — but only while
+        // there may be any.
+        $openUntil = Cache::get(PaymentService::OPEN_CHECKOUTS_KEY);
+        if ($openUntil === null || now()->getTimestamp() < $openUntil) {
+            $older = Cache::add('prs.online-recheck-old', true, now()->addHour());
+            if ($older || Cache::add('prs.online-recheck', true, now()->addMinutes(10))) {
+                $result['online_paid'] = $this->payments->recheckOpen(withinMinutes: $older ? 3 * 24 * 60 : 120);
+                Cache::forever(PaymentService::OPEN_CHECKOUTS_KEY, $this->payments->openCheckoutsUntil() ?? 0);
+            }
         }
 
         // Daily housekeeping.

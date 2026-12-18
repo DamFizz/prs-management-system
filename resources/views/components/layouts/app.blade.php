@@ -26,14 +26,14 @@
         <header class="glass-bar sticky top-0 z-20">
             <div class="mx-auto flex h-14 max-w-5xl items-center gap-2 px-4 sm:px-6">
                 <a href="{{ route('dashboard') }}" class="flex items-center gap-2 transition active:scale-95 lg:hidden">
-                    <img src="/icons/favicon-64.png" alt="" class="size-8 rounded-xl">
+                    <img src="/icons/prs-crest.png" alt="" width="133" height="160" class="h-9 w-auto">
                     <span class="text-[15px] font-bold text-brand-900">PRS</span>
                 </a>
                 <div class="flex-1"></div>
                 <x-theme-toggle />
                 <a href="{{ route('notifications.index') }}" class="relative grid size-10 place-items-center rounded-full text-brand-700 transition hover:bg-fill active:scale-90" aria-label="Notifications">
                     <x-icon name="bell" />
-                    <span x-cloak x-show="$store.notif.unread > 0" :key="$store.notif.unread" class="animate-pop absolute right-1 top-1 grid min-w-[18px] place-items-center rounded-full bg-primary px-1 text-[10px] font-bold leading-[18px] text-on-primary" x-text="$store.notif.unread > 9 ? '9+' : $store.notif.unread"></span>
+                    <span x-cloak x-show="$store.notif.unread > 0" :key="$store.notif.unread" class="animate-pop absolute right-1 top-1 grid min-w-[18px] place-items-center rounded-full bg-pop px-1 text-[10px] font-bold leading-[18px] text-white ring-2 ring-card" x-text="$store.notif.unread > 9 ? '9+' : $store.notif.unread"></span>
                 </a>
                 <div class="relative" x-data="{ open: false }" @click.outside="open = false">
                     <button type="button" @click="open = !open" class="flex items-center gap-2 rounded-full p-1 transition hover:bg-fill active:scale-95" aria-label="My account">
@@ -44,8 +44,8 @@
                         </span>
                     </button>
                     <div x-cloak x-show="open"
-                         x-transition:enter="transition duration-300 ease-[var(--ease-spring)]" x-transition:enter-start="scale-90 opacity-0" x-transition:enter-end="scale-100 opacity-100"
-                         x-transition:leave="transition duration-100" x-transition:leave-end="opacity-0"
+                         x-transition:enter="transition duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]" x-transition:enter-start="scale-95 opacity-0" x-transition:enter-end="scale-100 opacity-100"
+                         x-transition:leave="transition duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]" x-transition:leave-end="scale-95 opacity-0"
                          class="glass-panel absolute right-0 mt-2 w-60 origin-top-right overflow-hidden rounded-[18px] py-1">
                         <a href="{{ route('profile.edit') }}" class="flex items-center gap-3 px-4 py-2.5 text-sm hover:bg-surface"><x-icon name="user" class="size-4 text-muted" /> My profile</a>
                         <a href="{{ route('password.change') }}" class="flex items-center gap-3 px-4 py-2.5 text-sm hover:bg-surface"><x-icon name="lock" class="size-4 text-muted" /> Change password</a>
@@ -61,7 +61,7 @@
         <main class="mx-auto max-w-5xl px-4 pb-32 pt-5 sm:px-6 sm:pt-7 lg:pb-12">
             @if ($pushKey ?? null)
                 <div x-data="pushToggle(@js($pushKey), @js(['store' => route('push.store'), 'destroy' => route('push.destroy')]))">
-                    <div x-data="pushPrompt" x-cloak x-show="visible" x-transition:enter="transition duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)]" x-transition:enter-start="opacity-0 -translate-y-3 scale-95" x-transition:leave="transition duration-200" x-transition:leave-end="opacity-0 scale-95"
+                    <div x-data="pushPrompt" x-cloak x-show="visible" x-transition:enter="transition duration-300 ease-[cubic-bezier(0.23,1,0.32,1)]" x-transition:enter-start="opacity-0 -translate-y-2" x-transition:leave="transition duration-200" x-transition:leave-end="opacity-0 scale-95"
                          class="mb-4 flex items-center gap-3 rounded-2xl bg-brand-900 p-3.5 text-white shadow-lg shadow-brand-900/20 dark:bg-brand-100 dark:text-ink">
                         <span class="grid size-10 shrink-0 place-items-center rounded-xl bg-white/15"><x-icon name="bell" class="size-5" /></span>
                         <div class="min-w-0 flex-1">
@@ -87,9 +87,10 @@
                 @php($on = $isActive($item['active']))
                 <a href="{{ route($item['route']) }}" class="tab-item {{ $on ? 'is-on' : '' }}" @if ($on) aria-current="page" @endif>
                     <span class="grid h-7 place-items-center">
-                        <x-icon :name="$item['icon']" class="size-[22px] {{ $on ? 'animate-hop' : '' }}" />
+                        <x-icon :name="$item['icon']" class="size-[22px]" />
                     </span>
                     <span class="max-w-full truncate px-0.5">{{ $item['label'] }}</span>
+                    @if ($on) <span class="tab-mark" aria-hidden="true"></span> @endif
                 </a>
             @endforeach
             <button type="button" @click="sheet = true" class="tab-item {{ $moreActive ? 'is-on' : '' }}" :class="sheet && 'is-on'" aria-label="More pages">
@@ -98,7 +99,7 @@
                 </span>
                 More
                 @if ($moreBadge > 0)
-                    <span class="animate-pop absolute right-[calc(50%-24px)] top-0.5 z-10 grid min-w-[18px] place-items-center rounded-full bg-primary px-1 text-[10px] font-bold leading-[18px] text-on-primary">{{ $moreBadge > 9 ? '9+' : $moreBadge }}</span>
+                    <span class="animate-pop absolute right-[calc(50%-24px)] top-0.5 z-10 grid min-w-[18px] place-items-center rounded-full bg-pop px-1 text-[10px] font-bold leading-[18px] text-white ring-2 ring-card">{{ $moreBadge > 9 ? '9+' : $moreBadge }}</span>
                 @endif
             </button>
         </div>
@@ -109,62 +110,56 @@
         {{-- Only opacity and transform animate (no blur while moving) so it stays smooth on any phone. --}}
         <div class="sheet-dim absolute inset-0" @click="sheet = false"
              x-show="sheet" x-transition:enter="transition-opacity duration-300 ease-out" x-transition:enter-start="opacity-0" x-transition:leave="transition-opacity duration-250 ease-out" x-transition:leave-end="opacity-0"></div>
-        <div class="sheet-panel pb-safe absolute inset-x-2 bottom-2 max-h-[85vh] overflow-y-auto overscroll-contain rounded-[34px]"
+        <div class="sheet-panel pb-safe absolute inset-x-0 bottom-0 max-h-[88vh] overflow-y-auto overscroll-contain rounded-t-[28px] bg-surface"
              x-show="sheet"
              x-transition:enter="sheet-move" x-transition:enter-start="translate-y-[105%]" x-transition:enter-end="translate-y-0"
              x-transition:leave="sheet-move sheet-move-out" x-transition:leave-start="translate-y-0" x-transition:leave-end="translate-y-[105%]"
-             x-data="{ startY: null, dy: 0 }"
-             @touchstart.passive="if ($el.scrollTop <= 0) { startY = $event.touches[0].clientY; $el.style.transition = 'none' }"
+             x-data="{ startY: null, dy: 0, t0: 0 }"
+             @touchstart.passive="if ($el.scrollTop <= 0) { startY = $event.touches[0].clientY; t0 = Date.now(); $el.style.transition = 'none' }"
              @touchmove.passive="if (startY !== null) { const d = $event.touches[0].clientY - startY; dy = d > 0 ? d : d / 6; $el.style.transform = `translateY(${dy}px)` }"
-             @touchend="$el.style.transition = ''; if (dy > 100) { sheet = false } $el.style.transform = ''; startY = null; dy = 0">
-            <div class="sticky top-0 z-10 px-5 pb-2 pt-3">
+             @touchend="$el.style.transition = ''; const v = dy / Math.max(1, Date.now() - t0); if (dy > 100 || (dy > 20 && v > 0.45)) { sheet = false } $el.style.transform = ''; startY = null; dy = 0">
+            <div class="sticky top-0 z-10 bg-surface px-4 pb-2 pt-2.5">
                 <div class="mx-auto h-[5px] w-9 rounded-full bg-muted/40"></div>
-                <div class="mt-3 flex items-center gap-3">
-                    <span class="grid size-11 place-items-center rounded-full bg-brand-100 text-sm font-bold text-brand-700">{{ $user->initials() }}</span>
-                    <div class="min-w-0 flex-1">
-                        <p class="truncate text-[15px] font-semibold text-ink">{{ $user->name }}</p>
-                        <p class="truncate text-xs text-muted">{{ $user->roleLabel() }}</p>
-                    </div>
+                <div class="mt-2 flex items-center justify-between">
+                    <p class="text-[17px] font-semibold text-ink">Menu</p>
                     <button type="button" class="grid size-[30px] place-items-center rounded-full bg-fill text-muted transition active:scale-90" @click="sheet = false" aria-label="Close"><x-icon name="x" class="size-4" /></button>
                 </div>
             </div>
-            <div class="space-y-5 px-4 pb-5 pt-2">
-                @php($n = 0)
+            <div class="space-y-6 px-4 pb-5 pt-2">
+                {{-- Who's signed in --}}
+                <div class="flex items-center gap-3 px-1">
+                    <span class="grid size-11 shrink-0 place-items-center rounded-full bg-brand-100 text-[15px] font-semibold text-brand-700">{{ $user->initials() }}</span>
+                    <div class="min-w-0 flex-1">
+                        <p class="truncate text-[17px] font-semibold text-ink">{{ $user->name }}</p>
+                        <p class="truncate text-[13px] text-muted">{{ $user->roleLabel() }}</p>
+                    </div>
+                    <a href="{{ route('profile.edit') }}" class="btn-secondary btn-sm">Profile</a>
+                </div>
                 @foreach ($groups as $heading => $items)
                     {{-- Pages already on the bottom bar are not repeated here. --}}
                     @php($items = array_values(array_filter($items, fn ($i) => ! in_array($i['route'], $inBar, true))))
                     @continue($items === [])
-                    <div>
-                        @if ($heading !== '')
-                            <p class="mb-2 px-1 text-xs font-semibold text-muted">{{ $heading }}</p>
-                        @endif
-                        <div class="grid grid-cols-4 gap-x-2 gap-y-4">
+                    <section class="sheet-tile">
+                        <p class="section-label px-1">{{ $heading !== '' ? $heading : 'General' }}</p>
+                        <div class="tile-grid">
                             @foreach ($items as $item)
                                 @php($active = $isActive($item['active']))
                                 @php($count = isset($item['badge']) ? ($badges[$item['badge']] ?? 0) : 0)
-                                @php($tint = $iconTints[crc32($item['icon']) % count($iconTints)])
-                                <a href="{{ route($item['route']) }}"
-                                   class="sheet-tile relative flex flex-col items-center gap-1.5 text-center text-[11px] font-medium leading-tight transition active:scale-90 {{ $active ? 'text-brand-900 font-semibold' : 'text-ink' }}"
-                                   style="animation-delay: {{ 60 + min($n++ * 18, 220) }}ms" @if ($active) aria-current="page" @endif>
-                                    <span class="app-icon {{ $active ? 'ring-2 ring-primary ring-offset-2 ring-offset-card' : '' }}" style="background: {{ $tint }}">
-                                        <x-icon :name="$item['icon']" class="size-[26px]" />
-                                    </span>
-                                    <span class="line-clamp-2">{{ $item['label'] }}</span>
+                                <a href="{{ route($item['route']) }}" class="tile" @if ($active) aria-current="page" @endif>
+                                    <x-icon :name="$item['icon']" class="size-[22px] text-brand-700" />
+                                    <span>{{ $item['label'] }}</span>
                                     @if ($count > 0)
-                                        <span class="absolute -top-1 right-[calc(50%-34px)] grid min-w-[20px] place-items-center rounded-full bg-[#ff3b30] px-1 text-[11px] font-bold leading-[20px] text-white">{{ $count > 9 ? '9+' : $count }}</span>
+                                        <span class="tile-count">{{ $count > 9 ? '9+' : $count }}</span>
                                     @endif
                                 </a>
                             @endforeach
                         </div>
-                    </div>
+                    </section>
                 @endforeach
-                <div class="grid grid-cols-2 gap-2.5 border-t border-line pt-4">
-                    <a href="{{ route('profile.edit') }}" class="btn-secondary"><x-icon name="user" class="size-4" /> My profile</a>
-                    <form method="POST" action="{{ route('logout') }}">
-                        @csrf
-                        <button class="btn-danger w-full"><x-icon name="logout" class="size-4" /> Log out</button>
-                    </form>
-                </div>
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <button class="btn-secondary w-full text-red-600">Log out</button>
+                </form>
             </div>
         </div>
     </div>
@@ -173,9 +168,9 @@
          class="pointer-events-none fixed inset-x-0 top-16 z-50 flex flex-col items-center gap-2 px-3 sm:left-auto sm:right-4 sm:items-end">
         <template x-for="t in toasts" :key="t.key">
             <a :href="t.url" class="glass-panel pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-[22px] p-3.5"
-               x-transition:enter="transition duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)]" x-transition:enter-start="opacity-0 -translate-y-6 scale-90"
-               x-transition:leave="transition duration-200" x-transition:leave-end="opacity-0 translate-x-6">
-                <span class="grid size-9 shrink-0 place-items-center rounded-xl bg-brand-100 text-brand-700"><x-icon name="bell" class="size-[18px]" /></span>
+               x-transition:enter="transition duration-[400ms] ease" x-transition:enter-start="opacity-0 -translate-y-full"
+               x-transition:leave="transition duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]" x-transition:leave-end="opacity-0 -translate-y-3">
+                <span class="grid size-7 shrink-0 place-items-center text-brand-700"><x-icon name="bell" class="size-[18px]" /></span>
                 <span class="min-w-0 flex-1">
                     <span class="block text-sm font-semibold text-ink" x-text="t.title"></span>
                     <span class="line-clamp-2 block text-xs text-muted" x-text="t.message"></span>

@@ -71,7 +71,7 @@
                             <template x-for="(item, i) in items" :key="i">
                                 <div class="rounded-lg border border-line p-3">
                                     <div class="mb-2 flex items-center justify-between" x-show="items.length > 1">
-                                        <p class="text-xs font-semibold uppercase tracking-wide text-muted">Item <span x-text="i + 1"></span></p>
+                                        <p class="text-[13px] font-medium text-muted">Item <span x-text="i + 1"></span></p>
                                         <button type="button" class="text-xs font-medium text-red-600" @click="remove(i)">Remove</button>
                                     </div>
 

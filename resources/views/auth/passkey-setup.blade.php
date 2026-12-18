@@ -1,6 +1,6 @@
 <x-layouts.guest title="Set up fingerprint / Face ID">
     <div x-data="passkeySetup(@js(['options' => route('webauthn.register.options'), 'register' => route('webauthn.register')]))" class="text-center">
-        <div class="mx-auto mb-4 grid size-14 place-items-center rounded-2xl bg-brand-50 text-brand-700">
+        <div class="mx-auto mb-3 grid size-10 place-items-center text-brand-700">
             <x-icon name="fingerprint" class="size-8" />
         </div>
         <h1 class="text-xl font-semibold tracking-tight text-ink">Set up fingerprint / Face ID</h1>

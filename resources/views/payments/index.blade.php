@@ -24,7 +24,7 @@
                 @endif
                 <div class="mt-auto pt-4">
                     @if (in_array($row['status'], ['unpaid', 'rejected'], true))
-                        <a href="{{ route('payments.show', $c) }}" class="btn-accent w-full">{{ $row['status'] === 'rejected' ? 'Pay again' : 'Pay Now' }}</a>
+                        <a href="{{ route('payments.show', $c) }}" class="btn-secondary w-full">{{ $row['status'] === 'rejected' ? 'Pay Again' : 'Pay' }}</a>
                     @else
                         <a href="{{ route('payments.show', $c) }}" class="btn-secondary w-full">View</a>
                     @endif

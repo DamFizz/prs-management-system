@@ -13,7 +13,7 @@ A web app for running a student organisation's programme: members, GPS attendanc
 | Punch card | Clock in/out inside a geofence (a circle or a drawn hall outline), live attendance monitor, roll calls, ponteng alerts, attendance reports |
 | Tentative | Programme schedule with a day-by-day timeline and Now/Next highlight |
 | Payments | Payment categories with options (e.g. shirt type and size), online payment via ToyyibPay or Billplz, DuitNow QR, manual QR with receipt upload, verification, payment lists and collection totals |
-| Notifications | Real-time in-app alerts, phone push notifications and Telegram |
+| Notifications | Real-time in-app alerts, phone push notifications, Telegram and WhatsApp (free, through CallMeBot); one-tap WhatsApp reminders and announcement sharing |
 | Settings | Outside services (payments, Telegram, email, push, scheduled checks) are connected from the Settings page, with keys stored encrypted |
 
 ## Design notes
@@ -21,4 +21,5 @@ A web app for running a student organisation's programme: members, GPS attendanc
 - **Attendance:** GPS readings are judged with their accuracy in mind, absences add up over a session before an alert is raised, and silence from a sleeping phone is treated as lost signal, never as ponteng. Suspicious readings (impossible speed, frozen coordinates) are flagged for review.
 - **Payments:** an online payment is only approved after the bill is re-read from the payment provider, never from a callback alone.
 - **Privacy:** receipts and QR images are stored privately and only served to authorised users. Deleting something removes it and its files permanently.
-- **Interface:** an iOS-style look with a floating bottom bar on phones and a light theme by default (dark theme available). Wide tables turn into cards on small screens, so pages never scroll sideways.
+- **Interface:** its own look built on the PRS crest: Figtree type, a violet-to-magenta palette, a floating bottom bar on phones, smooth page transitions and a light theme by default (dark theme available). Wide tables turn into cards on small screens, so pages never scroll sideways, and slow phones get a lighter mode automatically.
+- **Free hosting friendly:** the database is left to sleep when nobody is using the system, and the site still starts if the database is unreachable.

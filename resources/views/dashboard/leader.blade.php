@@ -22,7 +22,7 @@
 <x-layouts.app title="Home">
     <div class="mb-5">
         <p class="text-sm font-medium text-muted">{{ now()->format('l, j F') }}</p>
-        <h1 class="page-title mt-0.5">{{ $greeting }}, {{ $user->name }} 👋</h1>
+        <h1 class="page-title mt-0.5">{{ $greeting }}, {{ $user->name }}</h1>
     </div>
 
     {{-- Punch card running --}}
@@ -30,10 +30,7 @@
         @php($a = $attendance ?? null)
         <a href="{{ route('attendance.monitor') }}" class="card mb-4 block overflow-hidden transition active:scale-[0.99]">
             <div class="flex items-center gap-3 bg-emerald-50 px-4 py-3 sm:px-5">
-                <span class="relative flex size-2.5 shrink-0">
-                    <span class="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-70"></span>
-                    <span class="relative inline-flex size-2.5 rounded-full bg-emerald-500"></span>
-                </span>
+                <span class="size-2.5 shrink-0 rounded-full bg-emerald-500 ring-4 ring-emerald-500/20"></span>
                 <div class="min-w-0 flex-1">
                     <p class="text-sm font-semibold text-emerald-900">Punch card is on</p>
                     <p class="truncate text-xs text-emerald-800/80">{{ $session->title }} · since {{ $session->started_at->format('g:i A') }}</p>
@@ -106,11 +103,11 @@
         </div>
     @endisset
 
-    {{-- Shortcuts --}}
-    <div class="mb-5 grid grid-cols-4 gap-2 sm:gap-3 lg:grid-cols-8">
-        @foreach ($actions as $i => $action)
-            <a href="{{ $action['href'] }}" class="animate-pop flex flex-col items-center gap-1.5 rounded-2xl bg-card px-1 py-3 text-center text-[11px] font-semibold leading-tight text-ink shadow-[0_1px_3px_rgb(20_10_40/0.05)] ring-1 ring-line transition active:scale-90 sm:text-xs" style="animation-delay: {{ 100 + $i * 35 }}ms">
-                <span class="grid size-10 place-items-center rounded-xl bg-brand-50 text-brand-700"><x-icon :name="$action['icon']" class="size-5" /></span>
+    {{-- Shortcuts: one quiet panel, one-colour icons --}}
+    <div class="card mb-5 grid grid-cols-4 gap-y-1 p-2 lg:grid-cols-8">
+        @foreach ($actions as $action)
+            <a href="{{ $action['href'] }}" class="flex flex-col items-center gap-1.5 rounded-xl px-1 py-3 text-center text-[12px] font-medium leading-tight text-ink transition-colors active:bg-fill sm:text-[13px]">
+                <x-icon :name="$action['icon']" class="size-6 text-ink/70" />
                 {{ $action['label'] }}
             </a>
         @endforeach

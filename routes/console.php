@@ -2,10 +2,12 @@
 
 use App\Models\AuditLog;
 use App\Models\User;
+use App\Services\DatabaseCopier;
 use App\Services\MaintenanceService;
 use App\Services\TelegramService;
 use App\Support\Access;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schedule;
 use Minishlink\WebPush\VAPID;
 
@@ -97,3 +99,34 @@ Artisan::command('prs:telegram-poll', function (TelegramService $telegram) {
         }
     }
 })->purpose('Receive Telegram messages without a public URL (local development only)');
+
+/*
+ * Moving to a new database (e.g. Neon → Supabase): set DB_URL to the NEW database and
+ * COPY_FROM_DB_URL to the OLD one. On start-up the tables are made, then this copies every row
+ * across. It only fills an empty database, so it is safe to leave on for one deploy.
+ */
+Artisan::command('prs:copy-old-database', function () {
+    $url = (string) env('COPY_FROM_DB_URL', '');
+    if ($url === '') {
+        return 0; // nothing to move
+    }
+
+    try {
+        $copied = app(DatabaseCopier::class)->copy(DatabaseCopier::connectionFromUrl($url), DB::connection());
+        $this->info('Copied from the old database: '.array_sum($copied).' rows in '.count($copied).' tables.');
+        foreach ($copied as $table => $rows) {
+            $this->line("  {$table}: {$rows}");
+        }
+        $this->info('Done. You can now remove COPY_FROM_DB_URL in Render.');
+    } catch (RuntimeException $e) {
+        $this->warn('Database copy skipped: '.$e->getMessage()); // already done, or not ready
+
+        return str_contains($e->getMessage(), 'already has accounts') ? 0 : 1;
+    } catch (Throwable $e) {
+        $this->error('Database copy FAILED: '.$e->getMessage());
+
+        return 1; // the start script then skips the seeder, so the copy can simply run again
+    }
+
+    return 0;
+})->purpose('Copy all data from COPY_FROM_DB_URL into the current (new, empty) database');

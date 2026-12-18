@@ -47,8 +47,8 @@
             @include('attendance.partials.push-toggle', ['pushKey' => $pushKey])
         </div>
 
-        <div class="card card-body flex items-center justify-between">
-            <div>
+        <div class="card card-body flex items-center justify-between gap-4">
+            <div class="min-w-0">
                 <p class="card-title">Password</p>
                 <p class="text-xs text-muted">Change the password you use to log in.</p>
             </div>

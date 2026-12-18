@@ -12,7 +12,7 @@ const read = () => {
 const apply = (choice) => {
     const dark = choice === 'dark';
     document.documentElement.classList.toggle('dark', dark);
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#000000' : '#f2f2f7');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#0f0d16' : '#f5f4f9');
 };
 
 /**

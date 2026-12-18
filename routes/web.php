@@ -14,7 +14,6 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasskeySetupController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\RegisterController;
-use App\Http\Controllers\CronController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Finance\CategoryController;
 use App\Http\Controllers\Finance\FinanceController;
@@ -30,6 +29,7 @@ use App\Http\Controllers\TelegramController;
 use App\Http\Controllers\TentativeController;
 use App\Http\Controllers\WebAuthn\WebAuthnLoginController;
 use App\Http\Controllers\WebAuthn\WebAuthnRegisterController;
+use App\Http\Controllers\WhatsAppController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => redirect()->route(auth()->check() ? 'dashboard' : 'login'));
@@ -38,7 +38,7 @@ Route::get('/', fn () => redirect()->route(auth()->check() ? 'dashboard' : 'logi
 Route::post('/telegram/webhook', [TelegramController::class, 'webhook'])->middleware('throttle:120,1')->name('telegram.webhook');
 Route::post('/billplz/callback', [PaymentController::class, 'billplzCallback'])->middleware('throttle:120,1')->name('payments.billplz.callback');
 Route::post('/toyyibpay/callback', [PaymentController::class, 'toyyibpayCallback'])->middleware('throttle:120,1')->name('payments.toyyibpay.callback');
-Route::match(['get', 'post'], '/cron/tick', CronController::class)->middleware('throttle:30,1')->name('cron.tick');
+// /cron/tick and /ping live in bootstrap/app.php (no cookies, tiny replies for cron-job.org).
 
 // ---- Fingerprint / Face ID login (WebAuthn passkeys) ----------------------------------------
 Route::middleware('throttle:30,1')->group(function () {
@@ -208,6 +208,10 @@ Route::middleware('auth')->group(function () {
         Route::post('/telegram/code', [TelegramController::class, 'code'])->middleware('throttle:10,1')->name('telegram.code');
         Route::delete('/telegram', [TelegramController::class, 'unlink'])->name('telegram.unlink');
         Route::put('/telegram/topics', [TelegramController::class, 'topics'])->name('telegram.topics');
+        Route::get('/whatsapp', [WhatsAppController::class, 'show'])->name('whatsapp.show');
+        Route::post('/whatsapp', [WhatsAppController::class, 'store'])->middleware('throttle:6,1')->name('whatsapp.store');
+        Route::put('/whatsapp/topics', [WhatsAppController::class, 'topics'])->name('whatsapp.topics');
+        Route::delete('/whatsapp', [WhatsAppController::class, 'destroy'])->name('whatsapp.destroy');
     });
 
     // ---- Members & administration -----------------------------------------------------------

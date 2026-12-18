@@ -1,5 +1,5 @@
 <div class="flex h-16 shrink-0 items-center gap-3 px-5">
-    <img src="/icons/favicon-64.png" alt="" class="size-8 rounded-xl">
+    <img src="/icons/prs-crest.png" alt="" width="133" height="160" class="h-10 w-auto">
     <div class="leading-tight">
         <p class="text-sm font-semibold text-ink">PRS</p>
         <p class="text-[11px] text-muted">Management System</p>
@@ -15,7 +15,7 @@
                 @foreach ($items as $item)
                     @php($active = $isActive($item['active']))
                     <a href="{{ route($item['route']) }}" class="nav-link {{ $active ? 'nav-link-active' : '' }}" @if ($active) aria-current="page" @endif>
-                        <x-icon :name="$item['icon']" class="size-[19px] {{ $active ? '' : 'text-brand-700' }}" />
+                        <x-icon :name="$item['icon']" class="size-[19px] {{ $active ? '' : 'text-muted' }}" />
                         <span class="flex-1">{{ $item['label'] }}</span>
                         @if (isset($item['badge']) && ($badges[$item['badge']] ?? 0) > 0)
                             <span class="rounded-full px-1.5 text-[12px] font-semibold leading-5 {{ $active ? 'bg-white/25 text-on-primary' : 'text-muted' }}">{{ $badges[$item['badge']] }}</span>

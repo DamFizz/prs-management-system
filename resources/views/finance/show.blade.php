@@ -13,7 +13,7 @@
             </div>
             @if (! $submission->receipt)
                 <div class="flex flex-col items-center gap-2 px-5 py-12 text-center">
-                    <span class="grid size-12 place-items-center rounded-full bg-emerald-50 text-emerald-700"><x-icon name="check" class="size-6" /></span>
+                    <span class="grid size-10 place-items-center text-emerald-600"><x-icon name="check" class="size-6" /></span>
                     <p class="font-medium text-ink">Paid online through {{ $submission->gatewayLabel() }}</p>
                     <p class="max-w-sm text-sm text-muted">The bank confirmed this payment, so it was approved automatically. No receipt is needed. Reference: {{ $submission->reference }}</p>
                 </div>

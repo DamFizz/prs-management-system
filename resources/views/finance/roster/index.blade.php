@@ -14,7 +14,7 @@
 
     <div class="card">
         <form class="flex flex-col gap-3 border-b border-line p-4 lg:flex-row lg:items-center">
-            <div class="flex flex-wrap gap-1">
+            <div class="flex flex-wrap gap-2">
                 <a href="{{ route('finance.roster.index', [$category] + request()->except('status')) }}" class="tab {{ ! $status ? 'tab-active' : '' }}">All</a>
                 @foreach (\App\Models\PaymentRosterEntry::STATUSES as $key => $s)
                     <a href="{{ route('finance.roster.index', [$category] + array_merge(request()->except('status'), ['status' => $key])) }}" class="tab {{ $status === $key ? 'tab-active' : '' }}">{{ $s['label'] }}</a>
@@ -47,6 +47,11 @@
                         <div class="flex items-center gap-2">
                             <span class="text-sm text-ink">{{ (float) $e->amount_paid > 0 ? 'RM '.number_format((float) $e->amount_paid, 2) : '' }}</span>
                             <x-badge :tone="$e->statusTone()">{{ $e->statusLabel() }}</x-badge>
+                            @if ($e->status !== 'paid' && \App\Support\WhatsApp::normalize($e->user?->phone))
+                                @php($owe = $due !== null ? max(0, $due - (float) $e->amount_paid) : null)
+                                <a href="{{ \App\Support\WhatsApp::chatUrl($e->user->phone, 'Assalamualaikum '.$e->user->name.'. Peringatan mesra: bayaran '.$category->name.($owe ? ' (baki RM '.number_format($owe, 2).')' : '').' belum diterima. Boleh bayar di PRS: '.route('payments.show', $category)) }}"
+                                   target="_blank" rel="noopener" class="btn-ghost btn-sm !px-2 text-emerald-600" title="Remind on WhatsApp" aria-label="Remind {{ $e->user->name }} on WhatsApp"><x-icon name="chat" class="size-4" /></a>
+                            @endif
                             <button type="button" class="btn-ghost btn-sm !px-2" @click="edit = !edit" title="Change"><x-icon name="edit" class="size-4" /></button>
                         </div>
                         <div x-show="edit" x-cloak class="flex w-full flex-wrap items-center gap-2 rounded-lg bg-surface p-2">

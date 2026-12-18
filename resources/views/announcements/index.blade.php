@@ -18,7 +18,11 @@
                         @endif
                     </div>
                     <p class="mt-2 whitespace-pre-line text-sm text-ink/90">{{ $a->body }}</p>
-                    <p class="mt-3 text-xs text-muted">{{ $a->author?->name }} · {{ $a->created_at->format('j M Y, g:i A') }}</p>
+                    <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
+                        <p class="text-xs text-muted">{{ $a->author?->name }} · {{ $a->created_at->format('j M Y, g:i A') }}</p>
+                        <a href="{{ \App\Support\WhatsApp::chatUrl(null, '*'.$a->title."*\n\n".$a->body."\n\n— PRS: ".route('announcements.index')) }}" target="_blank" rel="noopener"
+                           class="btn-ghost btn-sm text-emerald-600"><x-icon name="chat" class="size-4" /> Share to WhatsApp</a>
+                    </div>
                 </article>
             @empty
                 <div class="card"><x-empty icon="megaphone" title="No announcements yet" /></div>

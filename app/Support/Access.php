@@ -54,7 +54,7 @@ final class Access
             'payments.view' => 'See payments and receipts',
             'payments.verify' => 'Approve or reject payments',
             'payments.manage' => 'Set up payment categories, prices and QR',
-            'telegram.link' => 'Link their own Telegram for alerts',
+            'telegram.link' => 'Link their own Telegram / WhatsApp for alerts',
         ],
         'Reports & system' => [
             'reports.attendance' => 'Attendance reports',

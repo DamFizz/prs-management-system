@@ -31,7 +31,7 @@ services:
       - key: SESSION_SECURE_COOKIE
         value: "true"
       - key: CACHE_STORE
-        value: database
+        value: file # never database: it would keep Neon awake (see docker/start.sh)
       - key: QUEUE_CONNECTION
         value: sync
       - key: LOG_CHANNEL

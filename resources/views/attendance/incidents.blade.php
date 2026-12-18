@@ -32,7 +32,7 @@
         @forelse ($incidents as $incident)
             <div class="card card-body" x-data="{ open: false }">
                 <div class="flex flex-col gap-3 sm:flex-row sm:items-start">
-                    <span class="grid size-9 shrink-0 place-items-center rounded-full {{ $incident->type === 'suspected_ponteng' ? 'bg-red-50 text-red-600' : 'bg-amber-50 text-amber-600' }}"><x-icon name="alert" class="size-4" /></span>
+                    <span class="grid size-7 shrink-0 place-items-center {{ $incident->type === 'suspected_ponteng' ? 'text-red-600' : 'text-amber-600' }}"><x-icon name="alert" class="size-4" /></span>
                     <div class="min-w-0 flex-1">
                         <div class="flex flex-wrap items-center gap-2">
                             <p class="font-medium text-ink">{{ $incident->user->name }}</p>

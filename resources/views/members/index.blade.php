@@ -26,7 +26,7 @@
             <form id="bulk-delete" method="POST" action="{{ route('members.bulk-destroy') }}" onsubmit="return confirm('Delete the ticked accounts permanently? Their attendance and payments are erased too. This cannot be undone.')">@csrf</form>
         @endif
         <form class="flex flex-col gap-3 border-b border-line p-4">
-            <div class="flex flex-wrap gap-1">
+            <div class="flex flex-wrap gap-2">
                 <a href="{{ route('members.index', request()->except('role', 'page')) }}" class="tab {{ ! request('role') ? 'tab-active' : '' }}">All</a>
                 @foreach (\App\Support\Access::roles() as $key => $role)
                     <a href="{{ route('members.index', array_merge(request()->except('page'), ['role' => $key])) }}" class="tab {{ request('role') === $key ? 'tab-active' : '' }}">{{ $role['label'] }} <span class="text-xs">{{ $counts[$key] }}</span></a>

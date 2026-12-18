@@ -46,6 +46,7 @@ final class Navigation
 
         if ($user->can('telegram.link')) {
             $main[] = ['label' => 'Telegram', 'route' => 'telegram.show', 'active' => 'telegram.*', 'icon' => 'send'];
+            $main[] = ['label' => 'WhatsApp', 'route' => 'whatsapp.show', 'active' => 'whatsapp.*', 'icon' => 'chat'];
         }
         $groups[''] = $main;
 

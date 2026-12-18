@@ -88,7 +88,7 @@ class RosterController extends Controller
     {
         $status = $request->query('status');
 
-        $entries = PaymentRosterEntry::with('user:id,name')
+        $entries = PaymentRosterEntry::with('user:id,name,phone')
             ->where('category_id', $category->id)
             ->when(isset(PaymentRosterEntry::STATUSES[$status]), fn ($q) => $q->where('status', $status))
             ->when($request->query('group'), fn ($q, $g) => $q->where('group_name', $g))

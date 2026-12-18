@@ -6,7 +6,7 @@
             <div class="card"><x-empty icon="send" title="Telegram is not set up yet" text="The admin needs to add the bot token to the server settings first." /></div>
         @elseif ($link)
             <div class="card card-body flex items-center gap-4">
-                <span class="grid size-11 place-items-center rounded-full bg-emerald-50 text-emerald-600"><x-icon name="check" /></span>
+                <span class="grid size-8 place-items-center text-emerald-600"><x-icon name="check" /></span>
                 <div class="flex-1">
                     <p class="font-semibold text-ink">Connected</p>
                     <p class="text-sm text-muted">{{ $link->telegram_username ? '@'.$link->telegram_username.' · ' : '' }}since {{ $link->linked_at->format('j M Y') }}</p>

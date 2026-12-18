@@ -9,7 +9,7 @@
     <div class="flex min-h-screen flex-col px-5 py-10">
         <div class="flex flex-1 flex-col items-center justify-center">
             <a href="{{ url('/') }}" class="mb-6 flex items-center gap-2.5">
-                <img src="/icons/favicon-64.png" alt="" class="size-9 rounded-lg">
+                <img src="/icons/prs-crest.png" alt="" width="133" height="160" class="h-12 w-auto">
                 <span class="text-base font-semibold tracking-tight text-brand-900">PRS Management System</span>
             </a>
 

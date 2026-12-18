@@ -2,7 +2,7 @@
     <div x-data="{ tab: @js($tab) }" x-init="$watch('tab', t => history.replaceState(null, '', '?tab=' + t))">
         <x-page-header title="Settings" subtitle="Connect outside services and set a few basics. Everything here can be changed later." />
 
-        <div class="mb-5 inline-flex rounded-full bg-card p-1 shadow-sm ring-1 ring-line">
+        <div class="mb-5 inline-flex gap-1.5 rounded-[14px] bg-card p-1.5 ring-1 ring-line">
             @foreach (['connections' => 'Connections', 'general' => 'Basics', 'advanced' => 'Advanced'] as $key => $label)
                 <button type="button" class="tab" :class="tab === '{{ $key }}' && 'tab-active'" @click="tab = '{{ $key }}'">{{ $label }}</button>
             @endforeach

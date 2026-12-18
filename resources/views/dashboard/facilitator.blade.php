@@ -1,14 +1,14 @@
 <x-layouts.app title="Dashboard">
     <div class="mb-6">
         <p class="text-sm text-muted">{{ now()->format('l, j F Y') }}</p>
-        <h1 class="page-title">Hi, {{ $user->name }} 👋</h1>
+        <h1 class="page-title">Hi, {{ $user->name }}</h1>
     </div>
 
     {{-- Attendance: only while a punch card session is active --}}
     @if ($session)
     <div class="card mb-5 overflow-hidden">
         <div class="flex flex-col gap-4 p-5 sm:flex-row sm:items-center">
-            <div class="grid size-12 shrink-0 place-items-center rounded-xl bg-primary text-on-primary">
+            <div class="grid size-8 shrink-0 place-items-center text-brand-700">
                 <x-icon name="fingerprint" class="size-6" />
             </div>
             <div class="flex-1">

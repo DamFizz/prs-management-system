@@ -15,12 +15,17 @@ use App\Notifications\PaymentSubmitted;
 use App\Services\Payments\Gateways;
 use App\Support\Notifier;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class PaymentService
 {
+    /** Until when (timestamp) unfinished online bills may exist; lets the cron tick skip the database. */
+    public const OPEN_CHECKOUTS_KEY = 'prs.checkouts-open-until';
+
     public function __construct(
         private readonly PaymentRosterService $roster,
         private readonly Gateways $gateways,
@@ -151,6 +156,8 @@ class PaymentService
             'user_id' => $user->id, 'category_id' => $category->id,
             'amount' => $quote['amount'], 'items' => $quote['items'], 'gateway' => $gateway->key(),
         ]);
+        // The cron tick re-checks unfinished bills only while there may be some (see MaintenanceService).
+        Cache::forever(self::OPEN_CHECKOUTS_KEY, now()->addDays(3)->getTimestamp());
 
         $summary = $quote['items'] ? collect($quote['items'])->map(fn ($i) => $i['label'].((int) $i['qty'] > 1 ? ' x'.$i['qty'] : ''))->implode(', ') : null;
 
@@ -247,12 +254,12 @@ class PaymentService
      * DuitNow QR in their banking app) without coming back, while the free server was asleep for
      * the callback. Returns true when something was approved.
      */
-    public function recheckOpen(?User $user = null, ?PaymentCategory $category = null, int $limit = 10): bool
+    public function recheckOpen(?User $user = null, ?PaymentCategory $category = null, int $limit = 10, int $withinMinutes = 3 * 24 * 60): bool
     {
         $approved = false;
 
         PaymentCheckout::where('status', PaymentCheckout::OPEN)->whereNotNull('bill_id')
-            ->where('created_at', '>', now()->subDays(3))
+            ->where('created_at', '>', now()->subMinutes($withinMinutes))
             ->when($user, fn ($q) => $q->where('user_id', $user->id))
             ->when($category, fn ($q) => $q->where('category_id', $category->id))
             ->when(! $user, fn ($q) => $q->where('created_at', '<', now()->subMinutes(2)))
@@ -263,6 +270,17 @@ class PaymentService
             });
 
         return $approved;
+    }
+
+    /**
+     * When the last unfinished online bill stops being worth re-checking (3 days after it was made),
+     * or null when there is none.
+     */
+    public function openCheckoutsUntil(): ?int
+    {
+        $latest = PaymentCheckout::where('status', PaymentCheckout::OPEN)->whereNotNull('bill_id')->max('created_at');
+
+        return $latest ? Carbon::parse($latest)->addDays(3)->getTimestamp() : null;
     }
 
     /**

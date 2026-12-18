@@ -13,47 +13,68 @@
  | pill buttons, filled inputs, green switches and frosted glass bars. One purple for the main
  | action and the current page. Big touch targets and readable text for phones.
  */
-@theme {
-    --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji';
+/* Figtree (SIL Open Font License, see public/fonts/figtree-OFL.txt). One variable file, 300-900. */
+@font-face {
+    font-family: 'Figtree';
+    font-weight: 300 900;
+    font-style: normal;
+    font-display: swap;
+    src: url('/fonts/figtree.woff2') format('woff2');
+}
 
-    --color-brand-950: #1f0f38;
-    --color-brand-900: #35145c;
-    --color-brand-700: #5b3a96;
-    --color-brand-500: #8a70c4;
-    --color-brand-100: #ece6f8;
-    --color-brand-50: #f5f2fc;
+@theme {
+    --font-sans: 'Figtree', system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji';
+
+    --color-brand-950: #1e0063;
+    --color-brand-900: #2e0a7a;
+    --color-brand-700: #4d16b8;
+    --color-brand-500: #8a4be8;
+    --color-brand-100: #ece6fd;
+    --color-brand-50: #f5f1fe;
+    /* Purple Cascade, end to end: violet → magenta. The deep end carries text, the bright end marks. */
+    --color-cascade-1: #2d00f7;
+    --color-cascade-2: #6a00f4;
+    --color-cascade-5: #b100e8;
+    --color-cascade-7: #d100d1;
+    --color-cascade-9: #e500a4;
+    --color-pop: #d100d1;
     --color-accent-700: #8f4a7a;
     --color-accent-600: #a65a8e;
     --color-accent-200: #ead3e3;
     --color-accent-50: #faf4f8;
-    --color-surface: #f2f2f7;
+    --color-surface: #f5f4f9;
     --color-card: #ffffff;
-    --color-line: #e5e5ea;
-    --color-ink: #1c1c1e;
-    --color-muted: #6e6e73;
-    --color-fill: rgb(118 118 128 / 0.12);
+    --color-line: #e7e5ef;
+    --color-ink: #1a1726;
+    --color-muted: #625e73;
+    --color-fill: rgb(98 84 140 / 0.08);
+    --text-sm: 0.9375rem;
+    --text-sm--line-height: 1.34;
     --color-ios-green: #34c759;
     --color-sidebar: #ffffff;
-    --color-primary: #5b3a96;
-    --color-primary-hover: #4d2f82;
+    --color-primary: #5418c2;
+    --color-primary-hover: #4a12a8;
     --color-on-primary: #ffffff;
 
     /* Springy easing used by every animation. */
-    --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-    --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+    /* Motion: strong ease-out for things that react or arrive, the drawer curve for sheets.
+       No overshoot — PRS is a working tool, it should feel crisp, not bouncy. */
+    --ease-spring: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-out-soft: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+    --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 
-    --animate-rise: rise 0.5s var(--ease-spring) both;
-    --animate-pop: pop 0.45s var(--ease-spring) both;
+    --animate-rise: rise 0.35s var(--ease-out-soft) both;
+    --animate-pop: pop 0.22s var(--ease-spring) both;
     --animate-hop: hop 0.5s var(--ease-spring);
 }
 
+/* Page blocks settle into place. Never starts invisible: on a slow phone the page shows at once. */
 @keyframes rise {
     from {
-        opacity: 0;
-        transform: translateY(14px) scale(0.98);
+        transform: translateY(8px);
     }
     to {
-        opacity: 1;
         transform: none;
     }
 }
@@ -85,24 +106,24 @@
 .dark {
     color-scheme: dark;
 
-    --color-surface: #000000;
-    --color-card: #1c1c1e;
-    --color-line: #2c2c2e;
-    --color-ink: #f2f2f7;
-    --color-muted: #98989f;
-    --color-fill: rgb(118 118 128 / 0.24);
+    --color-surface: #0f0d16;
+    --color-card: #1a1724;
+    --color-line: #2a2635;
+    --color-ink: #f1effa;
+    --color-muted: #a29db3;
+    --color-fill: rgb(235 225 255 / 0.08);
     --color-ios-green: #30d158;
-    --color-sidebar: #0c0c0d;
-    --color-primary: #7a62bf;
-    --color-primary-hover: #8a74c9;
+    --color-sidebar: #14121c;
+    --color-primary: #8900f2;
+    --color-primary-hover: #a100f2;
     --color-on-primary: #ffffff;
 
     --color-brand-950: #000000;
-    --color-brand-900: #ddd5f0;
-    --color-brand-700: #b8a7e3;
-    --color-brand-500: #9583cc;
-    --color-brand-100: #262236;
-    --color-brand-50: #1e1b29;
+    --color-brand-900: #e3ccff;
+    --color-brand-700: #c9a3ff;
+    --color-brand-500: #b98cff;
+    --color-brand-100: #2a2140;
+    --color-brand-50: #211a33;
     --color-accent-700: #dcaacb;
     --color-accent-600: #c58ab1;
     --color-accent-200: #4d3445;
@@ -202,12 +223,10 @@
     main > :not(script, style, template) {
         animation: var(--animate-rise);
     }
-    main > :nth-child(2) { animation-delay: 40ms; }
-    main > :nth-child(3) { animation-delay: 80ms; }
-    main > :nth-child(4) { animation-delay: 120ms; }
-    main > :nth-child(5) { animation-delay: 160ms; }
-    main > :nth-child(6) { animation-delay: 200ms; }
-    main > :nth-child(n + 7) { animation-delay: 240ms; }
+    main > :nth-child(2) { animation-delay: 25ms; }
+    main > :nth-child(3) { animation-delay: 50ms; }
+    main > :nth-child(4) { animation-delay: 75ms; }
+    main > :nth-child(n + 5) { animation-delay: 100ms; }
 
     @media (prefers-reduced-motion: reduce) {
         *,
@@ -222,7 +241,7 @@
 
 @layer components {
     .card {
-        @apply rounded-[22px] bg-card shadow-[0_1px_2px_rgb(0_0_0/0.03),0_6px_20px_-10px_rgb(0_0_0/0.10)] dark:shadow-none;
+        @apply rounded-[14px] bg-card ring-1 ring-line/60 dark:ring-0;
     }
 
     .card-body {
@@ -230,12 +249,12 @@
     }
 
     .card-title {
-        @apply text-[16px] font-semibold tracking-[-0.01em] text-ink;
+        @apply text-[17px] font-semibold tracking-[-0.01em] text-ink;
     }
 
     /* iOS large title */
     .page-title {
-        @apply text-[1.85rem] font-bold leading-tight tracking-[-0.025em] text-ink sm:text-[2.1rem];
+        @apply text-[1.875rem] font-semibold leading-[1.12] tracking-[-0.028em] text-ink sm:text-[2.25rem];
     }
 
     .muted {
@@ -248,7 +267,7 @@
     .btn-secondary,
     .btn-ghost,
     .btn-danger {
-        @apply inline-flex min-h-11 select-none items-center justify-center gap-2 rounded-full px-5 py-2 text-[15px] font-semibold transition duration-150 active:scale-[0.96] active:opacity-80 disabled:pointer-events-none disabled:opacity-40;
+        @apply inline-flex min-h-11 select-none items-center justify-center gap-2 rounded-xl px-5 py-2 text-[15px] font-semibold transition duration-150 active:scale-[0.97] active:opacity-85 disabled:pointer-events-none disabled:opacity-40;
         transition-timing-function: var(--ease-spring);
     }
 
@@ -259,7 +278,7 @@
     }
 
     .btn-secondary {
-        @apply bg-fill text-brand-700 hover:brightness-95 dark:text-brand-700;
+        @apply bg-fill text-ink hover:bg-line/70;
     }
 
     .btn-ghost {
@@ -271,7 +290,7 @@
     }
 
     .btn-sm {
-        @apply min-h-8 px-3.5 py-1.5 text-[13px];
+        @apply min-h-8 shrink-0 whitespace-nowrap rounded-[10px] px-3 py-1.5 text-[13px];
     }
 
     .btn-lg {
@@ -300,7 +319,7 @@
 
     /* iOS-style switch: <input type="checkbox" class="switch"> */
     .switch {
-        @apply relative h-[31px] w-[51px] shrink-0 cursor-pointer appearance-none rounded-full border-0 bg-[#e9e9eb] transition-colors duration-200 checked:bg-ios-green focus:ring-4 focus:ring-ios-green/20 focus:ring-offset-0 dark:bg-[#39393d] dark:checked:bg-ios-green;
+        @apply relative h-[31px] w-[51px] shrink-0 cursor-pointer appearance-none rounded-full border-0 bg-[#e9e9eb] transition-colors duration-200 checked:bg-primary focus:ring-4 focus:ring-primary/20 focus:ring-offset-0 dark:bg-white/15 dark:checked:bg-primary;
         background-image: none !important;
     }
 
@@ -331,39 +350,49 @@
     .badge-purple,
     .badge-pink,
     .badge-blue {
-        @apply inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-semibold;
+        @apply inline-flex items-center gap-1.5 whitespace-nowrap text-[13px] font-medium leading-5;
+    }
+
+    .badge::before,
+    .badge-green::before,
+    .badge-amber::before,
+    .badge-red::before,
+    .badge-gray::before,
+    .badge-slate::before,
+    .badge-purple::before,
+    .badge-pink::before,
+    .badge-blue::before {
+        content: '';
+        @apply size-1.5 shrink-0 rounded-full bg-current;
     }
 
     .badge-green {
-        @apply bg-emerald-50 text-emerald-700;
+        @apply text-emerald-700;
     }
 
     .badge-amber {
-        @apply bg-amber-50 text-amber-700;
+        @apply text-amber-700;
     }
 
     .badge-red {
-        @apply bg-red-50 text-red-700;
+        @apply text-red-600;
     }
 
-    .badge-gray {
-        @apply bg-gray-100 text-gray-600;
-    }
-
+    .badge-gray,
     .badge-slate {
-        @apply bg-slate-100 text-slate-600;
+        @apply text-muted;
     }
 
     .badge-purple {
-        @apply bg-brand-50 text-brand-700;
+        @apply text-brand-700;
     }
 
     .badge-pink {
-        @apply bg-accent-50 text-accent-700;
+        @apply text-accent-700;
     }
 
     .badge-blue {
-        @apply bg-sky-50 text-sky-700;
+        @apply text-sky-700;
     }
 
     .table-wrap {
@@ -375,7 +404,7 @@
     }
 
     .table th {
-        @apply border-b border-line px-4 py-3 text-[12px] font-medium uppercase tracking-wide text-muted;
+        @apply border-b border-line px-4 py-3 text-[13px] font-medium text-muted;
     }
 
     .table td {
@@ -391,7 +420,7 @@
     }
 
     .stat-value {
-        @apply text-2xl font-bold tracking-tight text-ink;
+        @apply text-2xl font-semibold tracking-tight text-ink tabular-nums;
     }
 
     .stat-label {
@@ -403,11 +432,11 @@
     }
 
     .nav-link-active {
-        @apply bg-primary font-semibold text-on-primary hover:bg-primary hover:text-on-primary;
+        @apply bg-fill font-semibold text-brand-700 hover:bg-fill hover:text-brand-700;
     }
 
     .tab {
-        @apply rounded-full bg-fill px-3.5 py-1.5 text-[14px] font-medium text-ink transition active:scale-95;
+        @apply rounded-[10px] bg-fill px-3 py-1.5 text-[14px] font-medium text-ink transition active:scale-95;
     }
 
     .tab-active {
@@ -420,26 +449,22 @@
     }
 
     .icon-chip {
-        @apply grid size-10 shrink-0 place-items-center rounded-[12px];
+        @apply grid size-7 shrink-0 place-items-center bg-transparent! text-brand-700!;
     }
 
     /* Frosted glass for the top bar, menus, toasts and the More sheet (one blur each, light). */
     .glass-bar {
-        background: color-mix(in oklab, var(--color-surface) 78%, transparent);
-        -webkit-backdrop-filter: blur(20px) saturate(180%);
-        backdrop-filter: blur(20px) saturate(180%);
-        box-shadow: inset 0 -0.5px 0 color-mix(in oklab, var(--color-ink) 14%, transparent);
+        background: color-mix(in oklab, var(--color-surface) 96%, transparent);
+        box-shadow: inset 0 -1px 0 var(--color-line);
     }
 
     .glass-panel {
-        background: color-mix(in oklab, var(--color-card) 82%, transparent);
-        -webkit-backdrop-filter: blur(24px) saturate(180%);
-        backdrop-filter: blur(24px) saturate(180%);
-        box-shadow: inset 0 0.5px 0 rgb(255 255 255 / 0.6), 0 20px 50px -12px rgb(0 0 0 / 0.25);
+        background: var(--color-card);
+        box-shadow: 0 0 0 1px var(--color-line), 0 12px 32px -12px rgb(30 0 99 / 0.22), 0 2px 6px rgb(30 0 99 / 0.06);
     }
 
     .dark .glass-panel {
-        box-shadow: inset 0 0.5px 0 rgb(255 255 255 / 0.1), 0 20px 50px -12px rgb(0 0 0 / 0.7);
+        box-shadow: 0 0 0 1px var(--color-line), 0 16px 40px -12px rgb(0 0 0 / 0.8);
     }
 
     @media (prefers-reduced-transparency: reduce) {
@@ -483,7 +508,15 @@
     }
 
     .table-stack tr {
-        @apply border-b border-line px-4 py-3.5;
+        @apply relative border-b border-line px-4 py-3.5;
+    }
+
+    .table-stack td[data-role='select'] {
+        @apply absolute right-4 top-3.5 p-0;
+    }
+
+    .table-stack tr:has(td[data-role='select']) td[data-role='title'] {
+        @apply pr-9;
     }
 
     .table-stack tbody tr:last-child {
@@ -558,8 +591,8 @@
     grid-auto-flow: column;
     gap: 0.25rem;
     padding: 0.25rem;
-    border-radius: 1rem;
-    background: var(--color-surface);
+    border-radius: 12px;
+    background: var(--color-fill);
 }
 
 .segmented-item {
@@ -568,7 +601,7 @@
     align-items: center;
     gap: 0.1rem;
     padding: 0.5rem 0.25rem;
-    border-radius: 0.8rem;
+    border-radius: 9px;
     font-size: 0.75rem;
     font-weight: 500;
     color: var(--color-muted);
@@ -605,7 +638,7 @@
 .glass-pill {
     position: relative;
     border-radius: 9999px;
-    background: color-mix(in oklab, var(--color-card) 70%, transparent);
+    background: color-mix(in oklab, var(--color-card) 90%, transparent);
     -webkit-backdrop-filter: blur(14px) saturate(170%);
     backdrop-filter: blur(14px) saturate(170%);
     border: 1px solid rgb(255 255 255 / 0.55);
@@ -629,7 +662,7 @@
 }
 
 .dark .glass-pill {
-    background: color-mix(in oklab, var(--color-card) 72%, transparent);
+    background: color-mix(in oklab, var(--color-card) 90%, transparent);
     border-color: rgb(255 255 255 / 0.1);
     box-shadow:
         inset 0 1px 0 rgb(255 255 255 / 0.12),
@@ -684,11 +717,18 @@
 
 .tab-item.is-on {
     color: var(--color-brand-700);
-    background: color-mix(in oklab, var(--color-brand-500) 16%, transparent);
 }
 
-.dark .tab-item.is-on {
-    background: rgb(255 255 255 / 0.1);
+.tab-mark {
+    position: absolute;
+    bottom: 1px;
+    left: 50%;
+    width: 16px;
+    height: 3px;
+    margin-left: -8px;
+    border-radius: 3px;
+    background: linear-gradient(90deg, var(--color-cascade-2), var(--color-cascade-9));
+    view-transition-name: tab-mark;
 }
 
 /* "More" sheet: iOS sheet curve, transform-only so older phones keep 60fps. */
@@ -697,7 +737,7 @@
 }
 
 .sheet-panel {
-    background: var(--color-card);
+    background: var(--color-surface);
     box-shadow: inset 0 0.5px 0 rgb(255 255 255 / 0.7), 0 -8px 40px -12px rgb(0 0 0 / 0.25);
     will-change: transform, translate;
     transition: transform 0.45s cubic-bezier(0.32, 0.72, 0, 1), translate 0.45s cubic-bezier(0.32, 0.72, 0, 1);
@@ -745,4 +785,220 @@
 
 .no-scrollbar::-webkit-scrollbar {
     display: none;
+}
+
+/*
+ | Lite mode (set in the page head for slow / low-memory phones and Data Saver): the same look,
+ | minus the costly parts — no frosted blur (each blur repaints on every scroll frame), no page
+ | entry animation, lighter shadows.
+ */
+.lite .glass-bar,
+.lite .glass-pill,
+.lite .glass-panel {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+}
+
+.lite .glass-bar {
+    background: var(--color-surface);
+}
+
+.lite .glass-pill,
+.lite .glass-panel {
+    background: var(--color-card);
+}
+
+.lite .glass-pill::before {
+    display: none;
+}
+
+.lite main > *,
+.lite .sheet-tile {
+    animation: none !important;
+}
+
+.lite .card {
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
+}
+
+/* Smooth cross-fade between pages instead of a white flash (Chrome, Edge, Safari 18+). */
+@view-transition {
+    navigation: auto;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation-duration: 0.18s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    @view-transition {
+        navigation: none;
+    }
+}
+
+/* The top bar and the bottom bar stay put while the page under them changes, like an app. */
+header.glass-bar {
+    view-transition-name: topbar;
+}
+
+nav.bottom-float {
+    view-transition-name: tabbar;
+}
+
+html.lite::view-transition-old(root),
+html.lite::view-transition-new(root) {
+    animation: none;
+}
+
+@layer components {
+/* iOS grouped list: rounded group of rows, hairlines that start after the icon. */
+.group-list {
+    @apply overflow-hidden rounded-xl bg-card;
+}
+
+.group-row {
+    @apply relative flex min-h-11 items-center gap-3 px-4 py-2.5 text-[17px] text-ink transition-colors active:bg-fill;
+}
+
+.group-row + .group-row::before {
+    content: '';
+    @apply absolute right-0 top-0 left-12 h-px bg-line;
+}
+
+.group-head {
+    @apply mb-1.5 px-4 text-[13px] text-muted;
+}
+
+.count-pill {
+    @apply grid min-w-5 place-items-center rounded-full bg-red-500 px-1.5 text-[12px] font-semibold leading-5 text-white;
+}
+}
+
+
+@layer components {
+    /* Tiles in the More sheet: the icon above its name, left aligned, a count in plum. */
+    .tile-grid {
+        @apply grid grid-cols-2 gap-2;
+    }
+
+    .tile {
+        @apply relative flex min-h-[76px] flex-col justify-between gap-3 rounded-[14px] bg-card p-3 text-[15px] font-medium leading-tight text-ink ring-1 ring-line/60 transition active:scale-[0.98] active:bg-fill dark:ring-0;
+    }
+
+    .tile[aria-current='page'] {
+        @apply ring-2 ring-primary;
+    }
+
+    .tile-count {
+        @apply absolute right-3 top-3 grid min-w-5 place-items-center rounded-md bg-pop px-1.5 text-[12px] font-bold leading-5 text-white tabular-nums;
+    }
+
+    .section-label {
+        @apply mb-2 text-[13px] font-semibold text-muted;
+    }
+}
+
+/* ---------------------------------------------------------------- motion & feedback ---- */
+
+/* Page change: the old page fades out quickly, the new one settles in from 6px below.
+   The top bar and tab bar stay put; the plum tab mark slides to the new tab. */
+::view-transition-old(root) {
+    animation: 120ms var(--ease-out-soft) both vt-out;
+}
+
+::view-transition-new(root) {
+    animation: 220ms var(--ease-out-soft) both vt-in;
+}
+
+::view-transition-group(tab-mark) {
+    animation-duration: 320ms;
+    animation-timing-function: var(--ease-drawer);
+}
+
+@keyframes vt-out {
+    to {
+        opacity: 0;
+    }
+}
+
+@keyframes vt-in {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+}
+
+/* Thin progress line while the next page is on its way (only shows if it takes a moment). */
+#nav-progress {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 60;
+    height: 3px;
+    background: linear-gradient(90deg, var(--color-cascade-1), var(--color-cascade-5), var(--color-cascade-9));
+    transform: scaleX(0);
+    transform-origin: left;
+    opacity: 0;
+    pointer-events: none;
+}
+
+#nav-progress.is-loading {
+    opacity: 1;
+    transform: scaleX(0.92);
+    transition: transform 6s cubic-bezier(0.1, 0.7, 0.2, 1), opacity 150ms linear;
+}
+
+/* A pressed submit button: spinner in place of its label, and no second press. */
+.is-busy {
+    position: relative;
+    color: transparent !important;
+    pointer-events: none;
+}
+
+.is-busy > * {
+    visibility: hidden;
+}
+
+.is-busy::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 16px;
+    height: 16px;
+    border-radius: 9999px;
+    border: 2px solid currentColor;
+    border-color: rgb(255 255 255 / 0.9) rgb(255 255 255 / 0.9) rgb(255 255 255 / 0.25) rgb(255 255 255 / 0.25);
+    animation: spin 600ms linear infinite;
+}
+
+:is(.btn-secondary, .btn-ghost, .btn-danger, .tab).is-busy::after {
+    border-color: var(--color-ink) var(--color-ink) color-mix(in oklab, var(--color-ink) 20%, transparent) color-mix(in oklab, var(--color-ink) 20%, transparent);
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Inputs and switches answer quickly. */
+.input {
+    transition: background-color 150ms var(--ease-out-soft), border-color 150ms var(--ease-out-soft), box-shadow 150ms var(--ease-out-soft);
+}
+
+.switch::after {
+    transition-duration: 200ms !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    ::view-transition-old(root),
+    ::view-transition-new(root),
+    ::view-transition-group(tab-mark) {
+        animation: none;
+    }
+
+    #nav-progress.is-loading {
+        transition: opacity 150ms linear;
+    }
 }

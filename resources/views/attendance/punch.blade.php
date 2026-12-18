@@ -103,7 +103,7 @@
 
                         <template x-if="record && !record.open">
                             <div class="py-4">
-                                <div class="mx-auto mb-3 grid size-14 place-items-center rounded-full bg-emerald-50 text-emerald-600"><x-icon name="check" class="size-7" /></div>
+                                <div class="mx-auto mb-2 grid size-10 place-items-center text-emerald-600"><x-icon name="check" class="size-7" /></div>
                                 <p class="font-semibold text-ink">You have clocked out</p>
                                 <p class="muted">In <span x-text="record.clock_in_at"></span> · Out <span x-text="record.clock_out_at"></span></p>
                             </div>

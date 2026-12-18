@@ -42,7 +42,10 @@ function label(table) {
             const onlyControls = td.querySelector('a, button, form, input, select') && td.textContent.trim().length < 40
                 && ![...td.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim().length > 0);
 
-            if (!titled && visibleOnPhone && !td.querySelector('input[type="checkbox"]') && i < cells.length - 1) {
+            // A cell that is just a tick box (pick rows for bulk actions) sits in the card's corner.
+            if (td.querySelector('input[type="checkbox"]') && td.textContent.trim() === '' && td.querySelectorAll('input, a, button').length === 1) {
+                td.dataset.role = 'select';
+            } else if (!titled && visibleOnPhone && !td.querySelector('input[type="checkbox"]') && i < cells.length - 1) {
                 td.dataset.role = 'title';
                 titled = true;
                 wrap(td);
@@ -77,8 +80,36 @@ function fit(table) {
     }
 }
 
+// Rows drawn later (live monitor, filters) get the same card treatment as soon as they appear.
+const watched = new WeakSet();
+function watch(table) {
+    const body = table.tBodies[0];
+    if (!body || watched.has(table)) {
+        return;
+    }
+    watched.add(table);
+    let queued = false;
+    new MutationObserver(() => {
+        if (queued) {
+            return;
+        }
+        queued = true;
+        requestAnimationFrame(() => {
+            queued = false;
+            if (table.classList.contains('table-stack')) {
+                label(table);
+            } else {
+                fit(table);
+            }
+        });
+    }).observe(body, { childList: true });
+}
+
 function run() {
-    document.querySelectorAll('table.table:not([data-keep])').forEach(fit);
+    document.querySelectorAll('table.table:not([data-keep])').forEach((table) => {
+        fit(table);
+        watch(table);
+    });
 }
 
 export function registerTableStack() {

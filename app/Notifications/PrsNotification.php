@@ -6,6 +6,7 @@ use App\Models\NotificationSetting;
 use App\Models\User;
 use App\Notifications\Channels\TelegramChannel;
 use App\Notifications\Channels\WebPushChannel;
+use App\Notifications\Channels\WhatsAppChannel;
 use App\Services\TelegramService;
 use App\Services\WebPushService;
 use Illuminate\Notifications\Notification;
@@ -51,6 +52,12 @@ abstract class PrsNotification extends Notification
             if ($resolved) {
                 $channels[] = $resolved;
             }
+
+            // WhatsApp (CallMeBot) follows the Telegram switch: same alerts, for whoever connected it.
+            if ($channel === 'telegram' && $notifiable instanceof User && $notifiable->can('telegram.link')
+                && $notifiable->whatsappLink?->wants(NotificationSetting::topicFor($this->event()))) {
+                $channels[] = WhatsAppChannel::class;
+            }
         }
 
         return $channels;
@@ -76,6 +83,18 @@ abstract class PrsNotification extends Notification
         }
 
         return $text;
+    }
+
+    /**
+     * Plain WhatsApp text, made from the Telegram message: *bold*, _italic_, links written out.
+     */
+    public function toWhatsApp(object $notifiable): string
+    {
+        $text = $this->toTelegram($notifiable);
+        $text = preg_replace('#<a\s+href="([^"]+)"[^>]*>(.*?)</a>#is', '$2: $1', $text);
+        $text = preg_replace(['#</?b>#i', '#</?i>#i'], ['*', '_'], $text);
+
+        return html_entity_decode(strip_tags($text), ENT_QUOTES | ENT_HTML5, 'UTF-8');
     }
 
     /**

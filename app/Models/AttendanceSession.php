@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Cache;
 
 #[Fillable([
     'title', 'location_id', 'program_id', 'status', 'latitude', 'longitude', 'radius_m', 'boundary', 'max_accuracy_m',
@@ -37,6 +38,25 @@ class AttendanceSession extends Model
             'ended_at' => 'datetime',
             'last_swept_at' => 'datetime',
         ];
+    }
+
+    /** Cache key for "is a session running?" so the cron tick needn't ask the database. */
+    public const RUNNING_CACHE_KEY = 'prs.active-session-id';
+
+    protected static function booted(): void
+    {
+        $forget = fn () => Cache::forget(self::RUNNING_CACHE_KEY);
+        static::saved($forget);
+        static::deleted($forget);
+    }
+
+    /**
+     * The running session's id, or 0 — remembered for 30 minutes (cleared whenever a session
+     * changes), so the cron tick lets the database sleep when nothing is running.
+     */
+    public static function runningId(): int
+    {
+        return (int) Cache::remember(self::RUNNING_CACHE_KEY, now()->addMinutes(30), fn () => static::current()?->id ?? 0);
     }
 
     public static function current(): ?self
