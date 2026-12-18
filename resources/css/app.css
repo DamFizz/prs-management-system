@@ -1002,3 +1002,57 @@ html.lite::view-transition-new(root) {
         transition: opacity 150ms linear;
     }
 }
+
+/*
+ | The bottom pill becomes the menu: the menu opens clipped to the pill's exact shape and place,
+ | then grows to full size (and shrinks back into the pill when it closes). clip-path only, so it
+ | stays smooth; slow phones get a plain fade.
+ */
+.sheet-morph {
+    transition: clip-path 460ms var(--ease-drawer), opacity 200ms linear;
+}
+
+.sheet-morph-out {
+    transition-duration: 320ms, 160ms;
+    transition-delay: 0ms, 160ms;
+}
+
+.sheet-as-pill {
+    --pill-side: max(0.75rem, calc((100% - 28rem) / 2));
+    --pill-bottom: max(0.75rem, env(safe-area-inset-bottom));
+    clip-path: inset(calc(100% - 3.75rem - var(--pill-bottom)) var(--pill-side) var(--pill-bottom) var(--pill-side) round 1.9rem);
+}
+
+.sheet-as-sheet {
+    clip-path: inset(0 0 0 0 round 28px 28px 0 0);
+}
+
+.sheet-panel > * {
+    transition: opacity 220ms var(--ease-out-soft) 120ms;
+}
+
+.sheet-as-pill > * {
+    opacity: 0;
+}
+
+.lite .sheet-morph,
+.lite .sheet-morph-out {
+    transition: opacity 180ms ease-out;
+}
+
+.lite .sheet-as-pill {
+    clip-path: none;
+    opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sheet-morph,
+    .sheet-morph-out {
+        transition: opacity 150ms linear;
+    }
+
+    .sheet-as-pill {
+        clip-path: none;
+        opacity: 0;
+    }
+}

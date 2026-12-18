@@ -1,10 +1,41 @@
 /*
- | PRS service worker. It lets phones install PRS as an app and receive push notifications.
- | It deliberately caches nothing: attendance and payments must always be live.
+ | PRS service worker. It lets phones install PRS as an app, receive push notifications, and see a
+ | friendly page when there's no internet. Real pages are never cached: attendance and payments
+ | must always be live, so a page is fetched fresh every time and the offline page only shows when
+ | that fails.
  | Note: service workers cannot read GPS — location is only collected by the open punch card page.
  */
-self.addEventListener('install', () => self.skipWaiting());
-self.addEventListener('activate', (event) => event.waitUntil(self.clients.claim()));
+const OFFLINE_CACHE = 'prs-offline-v1';
+const OFFLINE_FILES = ['/offline.html', '/icons/prs-crest.png', '/fonts/figtree.woff2'];
+
+self.addEventListener('install', (event) => {
+    event.waitUntil(caches.open(OFFLINE_CACHE).then((cache) => cache.addAll(OFFLINE_FILES)).then(() => self.skipWaiting()));
+});
+
+self.addEventListener('activate', (event) => {
+    event.waitUntil(
+        caches.keys()
+            .then((keys) => Promise.all(keys.filter((k) => k.startsWith('prs-offline-') && k !== OFFLINE_CACHE).map((k) => caches.delete(k))))
+            .then(() => self.clients.claim()),
+    );
+});
+
+self.addEventListener('fetch', (event) => {
+    const { request } = event;
+    if (request.method !== 'GET') return;
+
+    // Opening a page: always from the network; only when that fails, the offline page.
+    if (request.mode === 'navigate') {
+        event.respondWith(fetch(request).catch(() => caches.match('/offline.html')));
+        return;
+    }
+
+    // The offline page's own logo and font.
+    const url = new URL(request.url);
+    if (url.origin === self.location.origin && OFFLINE_FILES.includes(url.pathname) && url.pathname !== '/offline.html') {
+        event.respondWith(fetch(request).catch(() => caches.match(url.pathname)));
+    }
+});
 
 self.addEventListener('push', (event) => {
     let data = {};

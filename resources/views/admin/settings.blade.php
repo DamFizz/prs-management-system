@@ -2,8 +2,8 @@
     <div x-data="{ tab: @js($tab) }" x-init="$watch('tab', t => history.replaceState(null, '', '?tab=' + t))">
         <x-page-header title="Settings" subtitle="Connect outside services and set a few basics. Everything here can be changed later." />
 
-        <div class="mb-5 inline-flex gap-1.5 rounded-[14px] bg-card p-1.5 ring-1 ring-line">
-            @foreach (['connections' => 'Connections', 'general' => 'Basics', 'advanced' => 'Advanced'] as $key => $label)
+        <div class="mb-5 grid grid-cols-2 gap-1.5 rounded-[14px] bg-card p-1.5 ring-1 ring-line sm:inline-grid sm:grid-flow-col sm:grid-cols-none">
+            @foreach (['connections' => 'Connections', 'general' => 'Basics', 'maintenance' => 'Maintenance', 'advanced' => 'Advanced'] as $key => $label)
                 <button type="button" class="tab" :class="tab === '{{ $key }}' && 'tab-active'" @click="tab = '{{ $key }}'">{{ $label }}</button>
             @endforeach
         </div>
@@ -283,6 +283,44 @@
         </form>
 
         {{-- Advanced: rarely needed --}}
+        {{-- Maintenance: close one part (or everything) with when it's back and what to do meanwhile --}}
+        <div x-show="tab === 'maintenance'" x-cloak class="space-y-3">
+            <p class="muted px-1">Close a part of PRS while you fix or change it. People who open it see when it should be back and what to do meanwhile. You (admins) can still open it, with a notice.</p>
+            @foreach (\App\Support\Maintenance::AREAS as $key => $areaInfo)
+                @php($cur = $maintenance[$key] ?? null)
+                <form method="POST" action="{{ route('admin.settings.maintenance', $key) }}" class="card" x-data="{ on: @js((bool) $cur) }">
+                    @csrf @method('PUT')
+                    <label class="flex items-center justify-between gap-4 p-4">
+                        <span class="min-w-0">
+                            <span class="block text-[15px] font-semibold text-ink">{{ $areaInfo['label'] }}</span>
+                            <span class="block text-xs {{ $cur ? 'font-semibold text-amber-700' : 'text-muted' }}">{{ $cur ? 'Closed for maintenance' : 'Open' }}{{ $key === 'everything' ? ' · everyone except admins' : '' }}</span>
+                        </span>
+                        <input type="hidden" name="on" value="0">
+                        <input type="checkbox" name="on" value="1" class="switch" x-model="on">
+                    </label>
+                    <div x-show="on" x-collapse x-cloak>
+                        <div class="space-y-3 border-t border-line p-4">
+                            <div>
+                                <label class="label" for="until-{{ $key }}">Expected back (optional)</label>
+                                <input id="until-{{ $key }}" name="until" type="datetime-local" class="input" value="{{ $cur['until'] ?? '' ? str_replace(' ', 'T', $cur['until']) : '' }}">
+                            </div>
+                            <div>
+                                <label class="label" for="message-{{ $key }}">What's happening (optional)</label>
+                                <input id="message-{{ $key }}" name="message" class="input" maxlength="300" value="{{ $cur['message'] ?? '' }}" placeholder="Adding the new shirt sizes">
+                            </div>
+                            <div>
+                                <label class="label" for="alt-{{ $key }}">If someone needs it now</label>
+                                <textarea id="alt-{{ $key }}" name="alternative" rows="3" class="input" maxlength="600" placeholder="Pay the treasurer in cash and keep your receipt. It will be recorded once Payments is back.">{{ $cur['alternative'] ?? '' }}</textarea>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex justify-end border-t border-line px-4 py-3" x-show="on || @js((bool) $cur)" x-cloak>
+                        <button class="btn-sm" :class="on ? 'btn-primary' : 'btn-secondary'" x-text="on ? '{{ $cur ? 'Save changes' : 'Close for maintenance' }}' : 'Reopen now'">Save</button>
+                    </div>
+                </form>
+            @endforeach
+        </div>
+
         <div x-show="tab === 'advanced'" x-cloak class="space-y-4">
             <p class="text-sm text-muted">You normally don't need to change these.</p>
             <form method="POST" action="{{ route('admin.settings.update') }}" class="card divide-y divide-line">

@@ -11,8 +11,10 @@ use App\Services\Payments\ToyyibPayService;
 use App\Services\TelegramService;
 use App\Services\WebPushService;
 use App\Support\Integrations;
+use App\Support\Maintenance;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
@@ -32,7 +34,8 @@ class SettingsController extends Controller
             'events' => NotificationSetting::EVENTS,
             'channels' => NotificationSetting::CHANNELS,
             'matrix' => NotificationSetting::query()->get()->groupBy('event_key')->map(fn ($rows) => $rows->pluck('enabled', 'channel')),
-            'tab' => in_array($request->query('tab'), ['general', 'connections', 'advanced'], true) ? $request->query('tab') : 'connections',
+            'tab' => in_array($request->query('tab'), ['general', 'connections', 'maintenance', 'advanced'], true) ? $request->query('tab') : 'connections',
+            'maintenance' => Maintenance::all(),
             'toyyibpay' => [
                 'on' => $toyyibpay->isConfigured(),
                 'sandbox' => $toyyibpay->isSandbox(),
@@ -63,6 +66,38 @@ class SettingsController extends Controller
             'push' => ['on' => $push->isConfigured()],
             'cronUrl' => route('cron.tick', ['token' => Integrations::cronToken()]),
         ]);
+    }
+
+    /**
+     * Close or reopen one part of PRS for maintenance, with when it should be back and what to do meanwhile.
+     */
+    public function maintenance(Request $request, string $area): RedirectResponse
+    {
+        abort_unless(array_key_exists($area, Maintenance::AREAS), 404);
+
+        $data = $request->validate([
+            'on' => ['nullable', 'boolean'],
+            'until' => ['nullable', 'date'],
+            'message' => ['nullable', 'string', 'max:300'],
+            'alternative' => ['nullable', 'string', 'max:600'],
+        ]);
+        $label = Maintenance::AREAS[$area]['label'];
+
+        if ($request->boolean('on')) {
+            Maintenance::close($area, [
+                'until' => filled($data['until'] ?? null) ? Carbon::parse($data['until'], config('app.timezone'))->format('Y-m-d H:i') : null,
+                'message' => $data['message'] ?? null,
+                'alternative' => $data['alternative'] ?? null,
+            ]);
+            AuditLog::record('maintenance_on', 'settings', "Closed for maintenance: {$label}");
+            $note = "{$label} is now closed for maintenance. Admins can still open it.";
+        } else {
+            Maintenance::open($area);
+            AuditLog::record('maintenance_off', 'settings', "Reopened after maintenance: {$label}");
+            $note = "{$label} is open again.";
+        }
+
+        return redirect()->route('admin.settings.index', ['tab' => 'maintenance'])->with('success', $note);
     }
 
     public function update(Request $request): RedirectResponse

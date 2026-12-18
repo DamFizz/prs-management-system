@@ -259,6 +259,7 @@ Route::middleware('auth')->group(function () {
             Route::delete('/settings/mail', [SettingsController::class, 'mailOff'])->name('settings.mail-off');
             Route::post('/settings/push', [SettingsController::class, 'push'])->name('settings.push');
             Route::post('/settings/cron', [SettingsController::class, 'cronReset'])->name('settings.cron');
+            Route::put('/settings/maintenance/{area}', [SettingsController::class, 'maintenance'])->name('settings.maintenance');
         });
         Route::get('/audit-logs', [AuditLogController::class, 'index'])->middleware('permission:audit.view')->name('audit-logs.index');
     });

@@ -15,6 +15,7 @@ A web app for running a student organisation's programme: members, GPS attendanc
 | Payments | Payment categories with options (e.g. shirt type and size), online payment via ToyyibPay or Billplz, DuitNow QR, manual QR with receipt upload, verification, payment lists and collection totals |
 | Notifications | Real-time in-app alerts, phone push notifications, Telegram and WhatsApp (free, through CallMeBot); one-tap WhatsApp reminders and announcement sharing |
 | Settings | Outside services (payments, Telegram, email, push, scheduled checks) are connected from the Settings page, with keys stored encrypted |
+| Maintenance | Close one part of the system (or all of it) with an expected-back time and what to do meanwhile; admins still get in, and bank callbacks and sign-in never close |
 
 ## Design notes
 
@@ -22,4 +23,5 @@ A web app for running a student organisation's programme: members, GPS attendanc
 - **Payments:** an online payment is only approved after the bill is re-read from the payment provider, never from a callback alone.
 - **Privacy:** receipts and QR images are stored privately and only served to authorised users. Deleting something removes it and its files permanently.
 - **Interface:** its own look built on the PRS crest: Figtree type, a violet-to-magenta palette, a floating bottom bar on phones, smooth page transitions and a light theme by default (dark theme available). Wide tables turn into cards on small screens, so pages never scroll sideways, and slow phones get a lighter mode automatically.
+- **Offline:** with no internet, people see a friendly offline page that reopens by itself when they're back online; real pages are never cached.
 - **Free hosting friendly:** the database is left to sleep when nobody is using the system, and the site still starts if the database is unreachable.

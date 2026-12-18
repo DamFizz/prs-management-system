@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#f5f4f9">
+    <title>Offline · PRS Management System</title>
+    <script>try { document.documentElement.classList.toggle('dark', localStorage.getItem('prs.theme') === 'dark'); } catch (e) {}</script>
+    <style>
+        @font-face { font-family: 'Figtree'; font-weight: 300 900; font-display: swap; src: url('/fonts/figtree.woff2') format('woff2'); }
+        :root { --bg: #f5f4f9; --card: #fff; --ink: #1a1726; --muted: #625e73; --line: #e7e5ef; --brand: #5418c2; --soft: #ece6fd; --soft-ink: #2e0a7a; }
+        .dark { --bg: #0f0d16; --card: #1a1724; --ink: #f1effa; --muted: #a29db3; --line: #2a2635; --brand: #8900f2; --soft: #2a2140; --soft-ink: #e3ccff; color-scheme: dark; }
+        * { box-sizing: border-box; }
+        body { margin: 0; min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 24px 16px; background: var(--bg); color: var(--ink);
+            font-family: 'Figtree', system-ui, 'Segoe UI', Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+        .box { width: 100%; max-width: 24rem; text-align: center; }
+        .logo { height: 72px; width: auto; display: block; margin: 0 auto 20px; }
+        .signal { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; background: var(--soft); color: var(--soft-ink); font-size: 0.85rem; font-weight: 600; }
+        .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; animation: blink 1.6s ease-in-out infinite; }
+        h1 { margin: 14px 0 6px; font-size: 1.5rem; font-weight: 600; letter-spacing: -0.02em; }
+        p { margin: 0; color: var(--muted); line-height: 1.55; font-size: 0.95rem; }
+        .tips { margin: 20px 0 0; padding: 14px 16px; border-radius: 14px; background: var(--card); box-shadow: 0 0 0 1px var(--line); text-align: left; }
+        .tips p + p { margin-top: 8px; }
+        .tips b { color: var(--ink); font-weight: 600; }
+        button { margin-top: 18px; width: 100%; min-height: 48px; border: 0; border-radius: 12px; background: var(--brand); color: #fff; font: inherit; font-weight: 600; cursor: pointer; transition: transform 160ms cubic-bezier(0.23,1,0.32,1); }
+        button:active { transform: scale(0.97); }
+        @keyframes blink { 50% { opacity: .3; } }
+        @media (prefers-reduced-motion: reduce) { .dot { animation: none; } }
+    </style>
+</head>
+<body>
+    <main class="box">
+        <img class="logo" src="/icons/prs-crest.png" alt="PRS" width="133" height="160">
+        <span class="signal"><span class="dot"></span> <span id="state">No internet connection</span></span>
+        <h1>You're offline</h1>
+        <p>PRS needs the internet to open this page. It will come back by itself as soon as you're connected.</p>
+        <div class="tips">
+            <p><b>Check:</b> mobile data or Wi-Fi is on, and airplane mode is off.</p>
+            <p><b>Clocked in?</b> Readings your punch card already took stay on this phone and are sent when you're back online.</p>
+        </div>
+        <button type="button" onclick="location.reload()">Try again</button>
+    </main>
+    <script>
+        window.addEventListener('online', function () {
+            document.getElementById('state').textContent = 'Back online — reopening…';
+            setTimeout(function () { location.reload(); }, 400);
+        });
+    </script>
+</body>
+</html>

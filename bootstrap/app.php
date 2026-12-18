@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\CronController;
+use App\Http\Middleware\CheckMaintenance;
 use App\Http\Middleware\EnsureAccountIsUsable;
 use App\Http\Middleware\EnsurePasskeyEnrolled;
 use Illuminate\Foundation\Application;
@@ -30,7 +31,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // WebAuthn ceremonies are protected by their own signed, single-use challenge.
         $middleware->validateCsrfTokens(except: ['telegram/webhook', 'billplz/callback', 'toyyibpay/callback', 'cron/tick', 'webauthn/*']);
 
-        $middleware->web(append: [EnsureAccountIsUsable::class, EnsurePasskeyEnrolled::class]);
+        $middleware->web(append: [EnsureAccountIsUsable::class, EnsurePasskeyEnrolled::class, CheckMaintenance::class]);
 
         $middleware->alias([
             'permission' => PermissionMiddleware::class,

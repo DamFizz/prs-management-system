@@ -75,13 +75,20 @@
                     </div>
                 </div>
             @endif
+            @isset($maintenanceBypass)
+                <div class="mb-4 flex items-start gap-3 rounded-[14px] bg-amber-50 px-4 py-3 text-sm text-amber-900 ring-1 ring-amber-200">
+                    <x-icon name="alert" class="mt-0.5 size-4 shrink-0" />
+                    <p class="flex-1"><b>{{ $maintenanceBypass['label'] }}</b> is closed for maintenance. Only admins can see this page.
+                        <a href="{{ route('admin.settings.index', ['tab' => 'maintenance']) }}" class="font-semibold underline">Manage</a></p>
+                </div>
+            @endisset
             <x-flash />
             {{ $slot }}
         </main>
     </div>
 
     {{-- Phone bottom bar: a floating glass pill --}}
-    <nav class="bottom-float fixed inset-x-3 z-30 mx-auto max-w-md lg:hidden" aria-label="Main">
+    <nav class="bottom-float fixed inset-x-3 z-30 mx-auto max-w-md transition-opacity duration-150 lg:hidden" :class="sheet && 'opacity-0'" aria-label="Main">
         <div class="glass-pill grid gap-0.5 p-1" style="grid-template-columns: repeat({{ count($mobile) + 1 }}, minmax(0, 1fr))">
             @foreach ($mobile as $item)
                 @php($on = $isActive($item['active']))
@@ -112,8 +119,8 @@
              x-show="sheet" x-transition:enter="transition-opacity duration-300 ease-out" x-transition:enter-start="opacity-0" x-transition:leave="transition-opacity duration-250 ease-out" x-transition:leave-end="opacity-0"></div>
         <div class="sheet-panel pb-safe absolute inset-x-0 bottom-0 max-h-[88vh] overflow-y-auto overscroll-contain rounded-t-[28px] bg-surface"
              x-show="sheet"
-             x-transition:enter="sheet-move" x-transition:enter-start="translate-y-[105%]" x-transition:enter-end="translate-y-0"
-             x-transition:leave="sheet-move sheet-move-out" x-transition:leave-start="translate-y-0" x-transition:leave-end="translate-y-[105%]"
+             x-transition:enter="sheet-morph" x-transition:enter-start="sheet-as-pill" x-transition:enter-end="sheet-as-sheet"
+             x-transition:leave="sheet-morph sheet-morph-out" x-transition:leave-start="sheet-as-sheet" x-transition:leave-end="sheet-as-pill"
              x-data="{ startY: null, dy: 0, t0: 0 }"
              @touchstart.passive="if ($el.scrollTop <= 0) { startY = $event.touches[0].clientY; t0 = Date.now(); $el.style.transition = 'none' }"
              @touchmove.passive="if (startY !== null) { const d = $event.touches[0].clientY - startY; dy = d > 0 ? d : d / 6; $el.style.transform = `translateY(${dy}px)` }"
