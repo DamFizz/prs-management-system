@@ -2,20 +2,16 @@
     <div class="flex items-center justify-between border-b border-line px-4 py-3 sm:px-5">
         <div>
             <p class="card-title">Program tentative</p>
-            <p class="text-xs text-muted">
-                @if ($program)
-                    {{ $program->title }} · {{ $program->isRunning() ? 'Today' : $program->start_date->format('j M Y') }}
-                @else
-                    No upcoming program
-                @endif
-            </p>
+            @if ($program)
+                <p class="text-xs text-muted">{{ $program->title }} · {{ $program->isRunning() ? 'Today' : $program->start_date->format('j M Y') }}</p>
+            @endif
         </div>
         @if ($program)
             <a href="{{ route('tentative.show', $program) }}" class="btn-ghost btn-sm">Full schedule</a>
         @endif
     </div>
     @if ($agenda->isEmpty())
-        <x-empty icon="calendar" title="Nothing scheduled" :text="$program ? 'No more activities for today.' : 'The tentative will appear here once it is published.'" />
+        <x-empty compact icon="calendar" :title="$program ? 'Done for today' : 'No program yet'" :text="$program ? 'No more activities for today.' : 'The schedule shows here once it is published.'" />
     @else
         <ol class="divide-y divide-line">
             @foreach ($agenda as $activity)

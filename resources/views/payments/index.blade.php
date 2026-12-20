@@ -1,10 +1,19 @@
 <x-layouts.app title="Payments">
-    <x-page-header title="Payments" subtitle="Pay by scanning the QR with your banking app, then upload your receipt." />
+    <x-page-header title="Payments" subtitle="Tap an item to pay. Items that need you are at the top." />
+
+    @php($due = $categories->sum('due'))
+    @if ($due > 0)
+        @php($n = $categories->filter(fn ($r) => $r['due'] > 0)->count())
+        <div class="card mb-4 flex items-center gap-3 px-4 py-3.5 sm:px-5">
+            <span class="icon-chip bg-brand-50 text-brand-700"><x-icon name="wallet" /></span>
+            <p class="min-w-0 flex-1 text-sm text-muted"><span class="block text-xl font-bold tracking-tight text-ink tabular-nums">RM {{ number_format($due, 2) }}</span>left to pay for {{ $n }} {{ \Illuminate\Support\Str::plural('item', $n) }}</p>
+        </div>
+    @endif
 
     <div class="grid gap-4 sm:grid-cols-2">
         @forelse ($categories as $row)
             @php($c = $row['category'])
-            @php($meta = \App\Models\PaymentSubmission::STATUSES[$row['status']])
+            @php($meta = \App\Models\PaymentSubmission::FOR_PAYER[$row['status']])
             @php($open = in_array($row['status'], ['unpaid', 'rejected'], true))
             @php($groups = $c->optionGroups())
             @php([$priceLabel, $price] = match (true) {
@@ -37,7 +46,7 @@
                 @endif
 
                 @if ($row['status'] === 'rejected' && $row['submission']?->rejection_reason)
-                    <p class="mt-3 rounded-xl bg-red-50 px-3 py-2 text-[13px] text-red-700">Rejected: {{ $row['submission']->rejection_reason }}</p>
+                    <p class="mt-3 rounded-xl bg-red-50 px-3 py-2 text-[13px] text-red-700"><b class="font-semibold">Why it was sent back:</b> {{ $row['submission']->rejection_reason }}</p>
                 @endif
                 @if ($row['submission']?->items && ! $open)
                     <p class="mt-2 text-[13px] text-muted">{{ $row['submission']->itemsSummary() }}</p>

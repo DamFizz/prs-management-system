@@ -8,7 +8,7 @@
     <script>try { document.documentElement.classList.toggle('dark', localStorage.getItem('prs.theme') === 'dark'); } catch (e) {}</script>
     <style>
         @font-face { font-family: 'Figtree'; font-weight: 300 900; font-display: swap; src: url('/fonts/figtree.woff2') format('woff2'); }
-        :root { --bg: #f5f4f9; --card: #fff; --ink: #1a1726; --muted: #625e73; --brand: #6a00f4; --tint: #ece6fd; }
+        :root { --bg: #f5f4f9; --card: #fff; --ink: #1a1726; --muted: #625e73; --brand: #5418c2; --tint: #ece6fd; }
         .dark { --bg: #0f0d16; --card: #1a1724; --ink: #f1effa; --muted: #a29db3; --brand: #8900f2; --tint: #2a2140; color-scheme: dark; }
         * { box-sizing: border-box; }
         body { margin: 0; min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 24px 16px; background: var(--bg); color: var(--ink);

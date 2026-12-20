@@ -1,6 +1,6 @@
 <x-layouts.app :title="$category->name">
     @php
-        $meta = \App\Models\PaymentSubmission::STATUSES[$status];
+        $meta = \App\Models\PaymentSubmission::FOR_PAYER[$status];
         $isOrder = $category->isOrder();
         $groups = $category->optionGroups();
         $canPay = in_array($status, ['unpaid', 'rejected'], true);

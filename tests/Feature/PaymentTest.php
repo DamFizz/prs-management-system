@@ -87,7 +87,7 @@ class PaymentTest extends TestCase
         $this->assertSame('Checked bank statement', $submission->internal_remarks);
         Notification::assertSentTo($facilitator, PaymentStatusChanged::class);
 
-        $this->actingAs($facilitator)->get(route('payments.index'))->assertSee('Approved');
+        $this->actingAs($facilitator)->get(route('payments.index'))->assertSee('Paid');
     }
 
     public function test_rejection_requires_a_reason_and_allows_resubmission(): void

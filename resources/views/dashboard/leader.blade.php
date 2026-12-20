@@ -3,9 +3,9 @@
     $greeting = $hour < 12 ? 'Selamat pagi' : ($hour < 15 ? 'Selamat tengah hari' : ($hour < 19 ? 'Selamat petang' : 'Selamat malam'));
 
     $todo = collect([
-        ['show' => isset($finance), 'count' => $finance['pending'] ?? 0, 'label' => 'payment(s) waiting for you to check', 'icon' => 'wallet', 'tone' => 'bg-amber-50 text-amber-700', 'href' => route('finance.index', ['status' => 'pending'])],
-        ['show' => isset($openIncidentCount), 'count' => $openIncidentCount ?? 0, 'label' => 'attendance alert(s) to review', 'icon' => 'alert', 'tone' => 'bg-red-50 text-red-700', 'href' => route('attendance.incidents.index')],
-        ['show' => $user->can('users.manage'), 'count' => $people['pending'], 'label' => 'new sign-up(s) waiting for approval', 'icon' => 'users', 'tone' => 'bg-brand-50 text-brand-700', 'href' => route('members.index', ['status' => 'pending'])],
+        ['show' => isset($finance), 'count' => $finance['pending'] ?? 0, 'label' => ($finance['pending'] ?? 0) === 1 ? 'payment to check' : 'payments to check', 'icon' => 'wallet', 'tone' => 'bg-amber-50 text-amber-700', 'href' => route('finance.index', ['status' => 'pending'])],
+        ['show' => isset($openIncidentCount), 'count' => $openIncidentCount ?? 0, 'label' => ($openIncidentCount ?? 0) === 1 ? 'attendance alert to look at' : 'attendance alerts to look at', 'icon' => 'alert', 'tone' => 'bg-red-50 text-red-700', 'href' => route('attendance.incidents.index')],
+        ['show' => $user->can('users.manage'), 'count' => $people['pending'], 'label' => $people['pending'] === 1 ? 'new sign-up to approve' : 'new sign-ups to approve', 'icon' => 'users', 'tone' => 'bg-brand-50 text-brand-700', 'href' => route('members.index', ['status' => 'pending'])],
     ])->filter(fn ($t) => $t['show'] && $t['count'] > 0);
 
     $actions = collect([
@@ -77,6 +77,16 @@
         @endforelse
     </div>
 
+    {{-- Shortcuts: one quiet panel, one-colour icons --}}
+    <div class="card mb-4 grid grid-cols-4 gap-y-1 p-2 lg:grid-cols-8">
+        @foreach ($actions as $action)
+            <a href="{{ $action['href'] }}" class="flex flex-col items-center gap-1.5 rounded-xl px-1 py-3 text-center text-[12px] font-medium leading-tight text-ink transition-colors active:bg-fill sm:text-[13px]">
+                <x-icon :name="$action['icon']" class="size-6 text-ink/70" />
+                {{ $action['label'] }}
+            </a>
+        @endforeach
+    </div>
+
     {{-- Money collected --}}
     @isset($money)
         <div class="card mb-4 overflow-hidden">
@@ -105,7 +115,11 @@
                                 </div>
                             @endif
                             <p class="mt-1 text-xs text-muted">
-                                {{ $row['paid'] }} paid{{ $row['listCount'] ? ' of '.$row['listCount'].' on the list' : '' }}@if ($pct !== null) · {{ $pct }}%@endif
+                                @if ($row['paid'] === 0 && ! $row['listCount'])
+                                    No one has paid yet
+                                @else
+                                    {{ $row['paid'] }} paid{{ $row['listCount'] ? ' of '.$row['listCount'].' on the list' : '' }}@if ($pct !== null) · {{ $pct }}%@endif
+                                @endif
                             </p>
                         </li>
                     @endforeach
@@ -113,16 +127,6 @@
             @endif
         </div>
     @endisset
-
-    {{-- Shortcuts: one quiet panel, one-colour icons --}}
-    <div class="card mb-5 grid grid-cols-4 gap-y-1 p-2 lg:grid-cols-8">
-        @foreach ($actions as $action)
-            <a href="{{ $action['href'] }}" class="flex flex-col items-center gap-1.5 rounded-xl px-1 py-3 text-center text-[12px] font-medium leading-tight text-ink transition-colors active:bg-fill sm:text-[13px]">
-                <x-icon :name="$action['icon']" class="size-6 text-ink/70" />
-                {{ $action['label'] }}
-            </a>
-        @endforeach
-    </div>
 
     <div class="grid gap-4 lg:grid-cols-2">
         @include('dashboard.partials.agenda')

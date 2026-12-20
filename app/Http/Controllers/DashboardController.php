@@ -48,11 +48,7 @@ class DashboardController extends Controller
             }
 
             $data['record'] = $this->attendance->recordFor($user, $session);
-            $latest = $this->payments->latestSubmissions($user);
-            $data['payments'] = PaymentCategory::active()->orderBy('name')->get()->map(fn (PaymentCategory $c) => [
-                'category' => $c,
-                'status' => $latest->get($c->id)?->status ?? PaymentSubmission::UNPAID,
-            ]);
+            $data['payments'] = $this->payments->overview($user);
             $data['notifications'] = $user->notifications()->latest()->limit(4)->get();
 
             return view('dashboard.facilitator', $data);

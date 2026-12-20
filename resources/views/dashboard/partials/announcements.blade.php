@@ -13,6 +13,6 @@
             <p class="mt-1 text-xs text-muted/80">{{ $announcement->author?->name }} · {{ $announcement->created_at->diffForHumans() }}</p>
         </div>
     @empty
-        <x-empty icon="megaphone" title="No announcements yet" />
+        <x-empty compact icon="megaphone" title="No announcements yet" />
     @endforelse
 </div>

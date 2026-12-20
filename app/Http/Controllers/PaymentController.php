@@ -24,16 +24,8 @@ class PaymentController extends Controller
 
     public function index(Request $request): View
     {
-        $user = $request->user();
-        $latest = $this->payments->latestSubmissions($user);
-
         return view('payments.index', [
-            'categories' => PaymentCategory::active()->orderBy('name')->get()->map(function (PaymentCategory $c) use ($latest, $user) {
-                $outstanding = $this->payments->outstanding($user, $c);
-                $status = $this->effectiveStatus($latest->get($c->id), $outstanding);
-
-                return ['category' => $c, 'submission' => $latest->get($c->id), 'status' => $status, 'outstanding' => $outstanding, 'recorded' => $outstanding !== null && (float) $c->amount > $outstanding];
-            }),
+            'categories' => $this->payments->overview($request->user()),
             'history' => $request->user()->paymentSubmissions()->with('category')->latest('submitted_at')->get(),
         ]);
     }
@@ -69,13 +61,7 @@ class PaymentController extends Controller
      */
     private function effectiveStatus(?PaymentSubmission $latest, ?float $outstanding): string
     {
-        $status = $latest?->status ?? PaymentSubmission::UNPAID;
-
-        if ($outstanding !== null && $outstanding <= 0 && $status !== PaymentSubmission::PENDING) {
-            return PaymentSubmission::APPROVED;
-        }
-
-        return $status;
+        return PaymentService::statusOf($latest, $outstanding);
     }
 
     public function submit(Request $request, PaymentCategory $category): RedirectResponse

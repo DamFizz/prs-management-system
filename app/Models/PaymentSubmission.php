@@ -29,6 +29,14 @@ class PaymentSubmission extends Model
         self::REJECTED => ['label' => 'Rejected', 'tone' => 'red'],
     ];
 
+    /** The same statuses in the payer's own words (what they need to do next). */
+    public const FOR_PAYER = [
+        self::UNPAID => ['label' => 'To pay', 'tone' => 'gray'],
+        self::PENDING => ['label' => 'Being checked', 'tone' => 'amber'],
+        self::APPROVED => ['label' => 'Paid', 'tone' => 'green'],
+        self::REJECTED => ['label' => 'Needs new receipt', 'tone' => 'red'],
+    ];
+
     protected function casts(): array
     {
         return ['amount' => 'decimal:2', 'items' => 'array', 'submitted_at' => 'datetime', 'verified_at' => 'datetime'];

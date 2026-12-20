@@ -55,6 +55,47 @@ class PaymentService
      *
      * @return Collection<int, PaymentSubmission> keyed by category id
      */
+    /**
+     * The person's open payment items with where each stands, the ones that need them first
+     * (rejected, then unpaid, then being checked, then paid). "due" is what is left to pay.
+     *
+     * @return Collection<int, array{category: PaymentCategory, submission: ?PaymentSubmission, status: string, outstanding: ?float, recorded: bool, due: float}>
+     */
+    public function overview(User $user): Collection
+    {
+        $latest = $this->latestSubmissions($user);
+        $rank = [PaymentSubmission::REJECTED => 0, PaymentSubmission::UNPAID => 1, PaymentSubmission::PENDING => 2, PaymentSubmission::APPROVED => 3];
+
+        return PaymentCategory::active()->orderBy('name')->get()->map(function (PaymentCategory $c) use ($latest, $user) {
+            $submission = $latest->get($c->id);
+            $outstanding = $this->outstanding($user, $c);
+            $status = self::statusOf($submission, $outstanding);
+            $recorded = $outstanding !== null && (float) $c->amount > $outstanding;
+
+            return [
+                'category' => $c,
+                'submission' => $submission,
+                'status' => $status,
+                'outstanding' => $outstanding,
+                'recorded' => $recorded,
+                'due' => in_array($status, [PaymentSubmission::UNPAID, PaymentSubmission::REJECTED], true)
+                    ? ($recorded ? (float) $outstanding : $c->startingPrice()) : 0.0,
+            ];
+        })->sortBy(fn (array $row) => $rank[$row['status']] ?? 9)->values();
+    }
+
+    /** Paid in full on the payment list counts as paid, unless a receipt is still being checked. */
+    public static function statusOf(?PaymentSubmission $latest, ?float $outstanding): string
+    {
+        $status = $latest?->status ?? PaymentSubmission::UNPAID;
+
+        if ($outstanding !== null && $outstanding <= 0 && $status !== PaymentSubmission::PENDING) {
+            return PaymentSubmission::APPROVED;
+        }
+
+        return $status;
+    }
+
     public function latestSubmissions(User $user): Collection
     {
         return $user->paymentSubmissions()->with('category')->orderByDesc('submitted_at')->orderByDesc('id')->get()->unique('category_id')->keyBy('category_id');
