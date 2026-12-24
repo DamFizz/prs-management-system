@@ -1,7 +1,4 @@
 @php
-    $hour = (int) now()->format('G');
-    $greeting = $hour < 12 ? 'Selamat pagi' : ($hour < 15 ? 'Selamat tengah hari' : ($hour < 19 ? 'Selamat petang' : 'Selamat malam'));
-
     $todo = collect([
         ['show' => isset($finance), 'count' => $finance['pending'] ?? 0, 'label' => ($finance['pending'] ?? 0) === 1 ? 'payment to check' : 'payments to check', 'icon' => 'wallet', 'tone' => 'bg-amber-50 text-amber-700', 'href' => route('finance.index', ['status' => 'pending'])],
         ['show' => isset($openIncidentCount), 'count' => $openIncidentCount ?? 0, 'label' => ($openIncidentCount ?? 0) === 1 ? 'attendance alert to look at' : 'attendance alerts to look at', 'icon' => 'alert', 'tone' => 'bg-red-50 text-red-700', 'href' => route('attendance.incidents.index')],
@@ -9,7 +6,7 @@
     ])->filter(fn ($t) => $t['show'] && $t['count'] > 0);
 
     $actions = collect([
-        ['can' => $user->can('attendance.toggle') || $user->can('attendance.monitor'), 'label' => $session ? 'Live attendance' : 'Start punch card', 'icon' => 'fingerprint', 'href' => route('attendance.monitor')],
+        ['can' => $user->can('attendance.toggle') || $user->can('attendance.monitor'), 'label' => $session ? 'Live monitor' : 'Punch card', 'icon' => 'fingerprint', 'href' => route('attendance.monitor')],
         ['can' => $user->can('payments.verify') || $user->can('payments.view'), 'label' => 'Check payments', 'icon' => 'check', 'href' => route('finance.index')],
         ['can' => true, 'label' => 'Tentative', 'icon' => 'calendar', 'href' => route('tentative.index')],
         ['can' => $user->can('users.view') || $user->can('users.manage'), 'label' => 'Members', 'icon' => 'users', 'href' => route('members.index')],
@@ -20,43 +17,34 @@
     ])->filter(fn ($a) => $a['can'])->values();
 @endphp
 <x-layouts.app title="Home">
-    <div class="mb-5">
-        <p class="text-sm font-medium text-muted">{{ now()->format('l, j F') }}</p>
-        <h1 class="page-title mt-0.5">{{ $greeting }}, {{ $user->name }}</h1>
-    </div>
+    {{-- Who, when, and the punch card at a glance --}}
+    @php($a = $attendance ?? null)
+    <section class="hero">
+        <p class="hero-sub">{{ now()->format('l, j F') }}</p>
+        <h1 class="hero-title mt-0.5">{{ \App\Support\Greeting::now() }}, {{ $user->shortName() }}</h1>
 
-        @php($closedParts = \App\Support\Maintenance::active())
-    @if ($closedParts)
-        <div class="mb-4 space-y-2">
-            @foreach ($closedParts as $part)
-                <div class="flex items-start gap-3 rounded-[14px] bg-amber-50 px-4 py-3 text-sm text-amber-900 ring-1 ring-amber-200">
-                    <x-icon name="clock" class="mt-0.5 size-4 shrink-0" />
-                    <p class="flex-1"><b>{{ $part['key'] === 'everything' ? 'PRS' : $part['label'] }}</b> is under maintenance{{ $part['until'] && $part['until']->isFuture() ? ' until about '.$part['until']->format($part['until']->isToday() ? 'g:i A' : 'D j M, g:i A') : '' }}.@if ($part['alternative']) <span class="block text-amber-800">{{ $part['alternative'] }}</span>@endif</p>
-                </div>
-            @endforeach
-        </div>
-    @endif
-{{-- Punch card running --}}
-    @if ($session)
-        @php($a = $attendance ?? null)
-        <a href="{{ route('attendance.monitor') }}" class="card mb-4 block overflow-hidden transition active:scale-[0.99]">
-            <div class="flex items-center gap-3 bg-emerald-50 px-4 py-3 sm:px-5">
-                <span class="size-2.5 shrink-0 rounded-full bg-emerald-500 ring-4 ring-emerald-500/20"></span>
-                <div class="min-w-0 flex-1">
-                    <p class="text-sm font-semibold text-emerald-900">Punch card is on</p>
-                    <p class="truncate text-xs text-emerald-800/80">{{ $session->title }} · since {{ $session->started_at->format('g:i A') }}</p>
-                </div>
-                <x-icon name="chevron-right" class="size-4 text-emerald-800/60" />
-            </div>
-            @if ($a)
-                <div class="grid grid-cols-3 divide-x divide-line text-center">
-                    <div class="px-2 py-3"><p class="text-xl font-bold text-emerald-600">{{ $a['clockedIn'] }}</p><p class="text-[11px] font-medium text-muted">In</p></div>
-                    <div class="px-2 py-3"><p class="text-xl font-bold {{ ($a['byState']['away'] ?? 0) ? 'text-amber-600' : 'text-ink' }}">{{ $a['byState']['away'] ?? 0 }}</p><p class="text-[11px] font-medium text-muted">Outside</p></div>
-                    <div class="px-2 py-3"><p class="text-xl font-bold {{ ($a['byState']['ponteng'] ?? 0) ? 'text-red-600' : 'text-ink' }}">{{ $a['byState']['ponteng'] ?? 0 }}</p><p class="text-[11px] font-medium text-muted">Ponteng?</p></div>
-                </div>
-            @endif
-        </a>
-    @endif
+        @if ($session)
+            <a href="{{ route('attendance.monitor') }}" class="hero-block">
+                <span class="flex items-center gap-2.5">
+                    <span class="size-2.5 shrink-0 rounded-full bg-[#4ade80] ring-4 ring-[#4ade80]/20"></span>
+                    <span class="min-w-0 flex-1"><span class="block truncate text-[15px] font-semibold">{{ $session->title }}</span><span class="hero-sub block">On since {{ $session->started_at->format($session->started_at->isToday() ? 'g:i A' : 'j M, g:i A') }}</span></span>
+                    <x-icon name="chevron-right" class="size-4 shrink-0 text-white/70" />
+                </span>
+                @if ($a)
+                    <span class="mt-4 grid grid-cols-4 gap-2 border-t border-white/15 pt-3.5">
+                        @foreach ([['Inside', $a['byState']['present'] ?? 0], ['Outside', $a['byState']['away'] ?? 0], ['Ponteng?', $a['byState']['ponteng'] ?? 0], ['Not in yet', $a['notIn']]] as [$label, $n])
+                            <span class="block"><span class="block text-[26px] font-semibold leading-none tracking-tight tabular-nums">{{ $n }}</span><span class="mt-1.5 block text-[12px] font-medium leading-tight text-white/75">{{ $label }}</span></span>
+                        @endforeach
+                    </span>
+                @endif
+            </a>
+        @elseif ($user->can('attendance.toggle'))
+            <p class="hero-sub mt-5">The punch card is off.</p>
+            <a href="{{ route('attendance.monitor') }}" class="hero-btn mt-3"><x-icon name="fingerprint" class="size-5" /> Start punch card</a>
+        @endif
+    </section>
+
+    @include('dashboard.partials.closed')
 
     {{-- What needs attention --}}
     <div class="card mb-4 overflow-hidden">
@@ -93,9 +81,9 @@
             <div class="flex items-end justify-between gap-3 p-4 sm:p-5">
                 <div class="min-w-0">
                     <p class="text-xs font-medium text-muted">Money collected</p>
-                    <p class="mt-0.5 text-3xl font-bold tracking-tight text-emerald-600">RM {{ number_format($money['total'], 2) }}</p>
+                    <p class="mt-0.5 text-3xl font-semibold tracking-tight text-ink tabular-nums">RM {{ number_format($money['total'], 2) }}</p>
                     @if ($money['pendingCount'] > 0)
-                        <a href="{{ route('finance.index', ['status' => 'pending']) }}" class="mt-1 inline-block text-xs text-amber-700 hover:underline">+ RM {{ number_format($money['pending'], 2) }} waiting to be checked ({{ $money['pendingCount'] }})</a>
+                        <a href="{{ route('finance.index', ['status' => 'pending']) }}" class="mt-1 inline-block text-xs font-medium text-brand-700 hover:underline">+ RM {{ number_format($money['pending'], 2) }} waiting to be checked ({{ $money['pendingCount'] }})</a>
                     @endif
                 </div>
                 <a href="{{ route('finance.index') }}" class="btn-ghost btn-sm shrink-0">Details</a>
@@ -111,7 +99,7 @@
                             </div>
                             @if ($pct !== null)
                                 <div class="mt-2 h-2 overflow-hidden rounded-full bg-surface">
-                                    <div class="h-full rounded-full bg-emerald-500 transition-all duration-700" style="width: {{ $pct }}%"></div>
+                                    <div class="h-full rounded-full bg-emerald-500" style="width: {{ $pct }}%"></div>
                                 </div>
                             @endif
                             <p class="mt-1 text-xs text-muted">

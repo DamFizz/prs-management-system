@@ -1,4 +1,4 @@
-<x-layouts.app :title="'Who paid — '.$category->name">
+<x-layouts.app :title="'Who paid: '.$category->name">
     <x-page-header :title="$category->name" :subtitle="'Who paid · '.($due !== null ? 'RM '.number_format($due, 2).' per person' : 'amount depends on the order')" :back="route('finance.categories.index')">
         <x-slot:actions>
             <button type="button" class="btn-primary btn-sm" @click="$dispatch('add-person')"><x-icon name="plus" class="size-4" /> Add person</button>
@@ -34,7 +34,7 @@
                 <div class="sm:col-span-2">
                     <label class="label" for="add-account">Their PRS account (optional)</label>
                     <select id="add-account" name="user_id" class="input">
-                        <option value="">Not in PRS yet — link later</option>
+                        <option value="">Not in PRS yet (link later)</option>
                         @foreach ($accounts as $u) <option value="{{ $u->id }}" @selected((string) old('user_id') === (string) $u->id)>{{ $u->name }}</option> @endforeach
                     </select>
                 </div>

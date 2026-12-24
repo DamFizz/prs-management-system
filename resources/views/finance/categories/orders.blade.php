@@ -1,5 +1,5 @@
-<x-layouts.app :title="'Orders — '.$category->name">
-    <x-page-header :title="'Orders — '.$category->name" subtitle="How many of each option people paid for. Use this to place the order with the supplier." :back="route('finance.categories.index')" />
+<x-layouts.app :title="'Orders: '.$category->name">
+    <x-page-header :title="'Orders: '.$category->name" subtitle="How many of each option people paid for. Use this to place the order with the supplier." :back="route('finance.categories.index')" />
 
     <div class="card max-w-2xl">
         @if ($counts->isEmpty())

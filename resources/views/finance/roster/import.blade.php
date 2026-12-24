@@ -1,5 +1,5 @@
 <x-layouts.app title="Import payment list">
-    <x-page-header title="Import payment list" subtitle="Paste the list exactly as you have it in WhatsApp — PRS sorts out who paid in full, who paid half and who hasn't paid." :back="route('finance.categories.index')" />
+    <x-page-header title="Import payment list" subtitle="Paste the list exactly as you have it in WhatsApp. PRS sorts out who paid in full, who paid half and who hasn't paid." :back="route('finance.categories.index')" />
 
     <div class="grid gap-5 lg:grid-cols-3">
         <form method="POST" action="{{ route('finance.roster.preview') }}" class="card card-body space-y-4 lg:col-span-2">
@@ -9,7 +9,7 @@
                 <select id="category_id" name="category_id" class="input">
                     <option value="">New category (name and amount are read from the list)</option>
                     @foreach ($categories as $c)
-                        <option value="{{ $c->id }}" @selected(old('category_id', $selected) == $c->id)>{{ $c->name }} — {{ $c->priceLabel() }}{{ $c->is_active ? '' : ' (closed)' }}</option>
+                        <option value="{{ $c->id }}" @selected(old('category_id', $selected) == $c->id)>{{ $c->name }} · {{ $c->priceLabel() }}{{ $c->is_active ? '' : ' (closed)' }}</option>
                     @endforeach
                 </select>
             </div>
@@ -36,7 +36,7 @@ TAHUN 2 SVM
                 <li><b class="text-ink">Heading lines</b> such as <span class="font-mono text-xs">TAHUN 2 SVM</span> or <span class="font-mono text-xs">1S KPD</span> become the class / group.</li>
                 <li>The first line with an amount, e.g. <span class="font-mono text-xs">YURAN PRS 2026 ( RM 20 )</span>, gives the name and amount for a new category.</li>
                 <li>Lines starting with "-" are notes and are skipped. WhatsApp bold (*…*) is fine.</li>
-                <li>Importing again updates the same people — nobody is duplicated, and paid stays paid.</li>
+                <li>Importing again updates the same people. Nobody is duplicated, and paid stays paid.</li>
             </ul>
         </div>
     </div>

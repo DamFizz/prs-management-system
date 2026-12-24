@@ -6,12 +6,12 @@
     <div class="mb-4 flex flex-wrap gap-2">
         @foreach ($roles as $role)
             @if ($role->name === $A::ADMIN)
-                <span class="inline-flex items-center gap-1.5 rounded-full border border-line bg-card px-3.5 py-2 text-sm font-medium text-muted" title="The admin role can do everything and is locked">
+                <span class="tab gap-1.5 text-muted" title="The admin role can do everything and is locked">
                     <x-icon name="lock" class="size-3.5" /> {{ $A::roleLabel($role->name) }}
                 </span>
             @else
                 <a href="{{ route('admin.roles.index', ['role' => $role->name]) }}"
-                   class="inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-semibold transition active:scale-95 {{ $selected?->is($role) ? 'bg-primary text-on-primary shadow-sm shadow-primary/20' : 'border border-line bg-card text-ink hover:bg-surface' }}">
+                   class="tab gap-1.5 {{ $selected?->is($role) ? 'tab-active' : '' }}">
                     {{ $A::roleLabel($role->name) }}
                     <span class="text-xs font-medium opacity-70">{{ $role->users_count }}</span>
                 </a>
@@ -45,7 +45,7 @@
                                 <span class="min-w-0">
                                     <span class="block text-sm text-ink">{{ $label }}</span>
                                     @if ($danger)
-                                        <span class="mt-0.5 inline-flex items-center gap-1 text-[11px] font-medium text-amber-700"><x-icon name="alert" class="size-3.5" /> Powerful — give with care</span>
+                                        <span class="mt-0.5 inline-flex items-center gap-1 text-[11px] font-medium text-amber-700"><x-icon name="alert" class="size-3.5" /> Powerful. Give with care.</span>
                                     @endif
                                 </span>
                                 <input type="checkbox" name="permissions[]" value="{{ $key }}" class="switch" @checked(in_array($key, $has, true))>
@@ -56,9 +56,9 @@
             @endforeach
 
             <div class="sticky bottom-20 z-10 flex flex-wrap items-center gap-2 rounded-b-2xl bg-card/95 p-4 backdrop-blur sm:px-5 lg:bottom-0">
-                <button class="btn-primary flex-1 sm:flex-none" :class="dirty && 'animate-pop'">Save {{ $A::roleLabel($selected->name) }}</button>
+                <button class="btn-primary flex-1 whitespace-nowrap px-4 sm:flex-none" :class="dirty && 'animate-pop'">Save {{ $A::roleLabel($selected->name) }}</button>
                 @if (isset($defaults[$selected->name]))
-                    <button name="reset" value="1" class="btn-ghost" data-confirm="Put this role back to the standard permissions?">Reset to standard</button>
+                    <button name="reset" value="1" class="btn-ghost shrink-0 whitespace-nowrap px-3" data-confirm="Put this role back to the standard permissions?">Reset to standard</button>
                 @endif
             </div>
         </form>

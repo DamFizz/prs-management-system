@@ -66,6 +66,10 @@ export function registerPunchCard(Alpine) {
         get insideNow() {
             return this.distanceToHall !== null && this.distanceToHall <= this.session.radius + 20;
         },
+        // The selfie comes first; until then the clock-in button is dimmed.
+        get waiting() {
+            return !!urls.requireSelfie && !this.selfie;
+        },
         get accuracyOk() {
             return this.fix && this.session && this.fix.accuracy <= this.session.max_accuracy;
         },

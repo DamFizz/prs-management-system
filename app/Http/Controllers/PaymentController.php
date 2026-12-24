@@ -84,7 +84,7 @@ class PaymentController extends Controller
 
         $this->payments->submit($request->user(), $category, $request->file('receipt'), $request->input('reference'), (array) $request->input('items', []));
 
-        return redirect()->route('payments.index')->with('success', 'Receipt uploaded. Your payment is now Pending Verification — the finance team will review it.');
+        return redirect()->route('payments.index')->with('success', 'Receipt uploaded. The finance team will check it.');
     }
 
     /**
@@ -103,7 +103,7 @@ class PaymentController extends Controller
             $phone = preg_replace('/\D/', '', (string) $request->input('phone'));
 
             if (strlen($phone) < 9 || strlen($phone) > 15) {
-                return back()->withInput()->withErrors(['phone' => 'Enter your phone number (e.g. 0123456789) — the bank needs it for the receipt.']);
+                return back()->withInput()->withErrors(['phone' => 'Enter your phone number (e.g. 0123456789). The bank needs it for the receipt.']);
             }
 
             $request->user()->forceFill(['phone' => $phone])->save();
@@ -137,7 +137,7 @@ class PaymentController extends Controller
         }
 
         return $checkout->status === PaymentCheckout::PAID
-            ? redirect()->route('payments.show', $checkout->category_id)->with('success', 'Payment received — RM '.number_format((float) $checkout->amount, 2).'. It is already approved. Thank you!')
+            ? redirect()->route('payments.show', $checkout->category_id)->with('success', 'Payment received: RM '.number_format((float) $checkout->amount, 2).'. It is already approved. Thank you!')
             : redirect()->route('payments.show', $checkout->category_id)->with('error', 'The payment was not completed. You can try again, or upload a receipt instead.');
     }
 
@@ -160,9 +160,9 @@ class PaymentController extends Controller
         }
 
         return $checkout->status === PaymentCheckout::PAID
-            ? redirect()->route('payments.show', $checkout->category_id)->with('success', 'Payment received — RM '.number_format((float) $checkout->amount, 2).'. It is already approved. Thank you!')
+            ? redirect()->route('payments.show', $checkout->category_id)->with('success', 'Payment received: RM '.number_format((float) $checkout->amount, 2).'. It is already approved. Thank you!')
             : redirect()->route('payments.show', $checkout->category_id)->with('error', (string) $request->query('status_id') === '2'
-                ? 'The bank is still processing this payment. It will be approved by itself once it goes through — no need to pay again.'
+                ? 'The bank is still processing this payment. It will be approved by itself once it goes through. No need to pay again.'
                 : 'The payment was not completed. You can try again, or upload a receipt instead.');
     }
 

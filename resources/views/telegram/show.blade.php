@@ -21,7 +21,7 @@
                     @csrf @method('PUT')
                     <div class="border-b border-line px-4 py-3 sm:px-5">
                         <p class="card-title">What should Telegram send you?</p>
-                        <p class="text-xs text-muted">Untick anything you don't handle — e.g. untick Payment verification if you don't deal with money.</p>
+                        <p class="text-xs text-muted">Untick anything you don't handle. For example, untick Payment verification if you don't deal with money.</p>
                     </div>
                     <div class="divide-y divide-line">
                         @foreach ($topics as $key => $topic)
@@ -41,7 +41,7 @@
             <div class="card card-body space-y-4">
                 <ol class="list-decimal space-y-2 pl-5 text-sm text-ink">
                     <li>Tap <b>Generate code</b> below.</li>
-                    <li>Open the PRS bot{{ $botUsername ? ' (@'.$botUsername.')' : '' }} in Telegram and send the code — or just tap <b>Open Telegram</b>.</li>
+                    <li>Open the PRS bot{{ $botUsername ? ' (@'.$botUsername.')' : '' }} in Telegram and send the code, or just tap <b>Open Telegram</b>.</li>
                     <li>The bot confirms, and this page will show “Connected” after you refresh.</li>
                 </ol>
 
@@ -53,7 +53,7 @@
                             <a href="{{ $deepLink }}" target="_blank" rel="noopener" class="btn-primary mt-4"><x-icon name="send" class="size-4" /> Open Telegram</a>
                         @endif
                     </div>
-                    <a href="{{ route('telegram.show') }}" class="btn-secondary btn-sm"><x-icon name="refresh" class="size-4" /> I've sent it — refresh</a>
+                    <a href="{{ route('telegram.show') }}" class="btn-secondary btn-sm"><x-icon name="refresh" class="size-4" /> I've sent it, refresh</a>
                 @else
                     <form method="POST" action="{{ route('telegram.code') }}">@csrf <button class="btn-primary">Generate code</button></form>
                 @endif

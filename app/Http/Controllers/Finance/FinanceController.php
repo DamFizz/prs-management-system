@@ -80,7 +80,7 @@ class FinanceController extends Controller
             return back()->withErrors(['delete' => 'This payment was verified by '.($submission->verifier?->name ?? 'a higher-level user').'. Only someone of the same or higher level can delete it.']);
         }
 
-        $label = $submission->user?->name.' — '.$submission->category?->name.' (RM '.number_format((float) $submission->amount, 2).', '.$submission->status.')';
+        $label = $submission->user?->name.' · '.$submission->category?->name.' (RM '.number_format((float) $submission->amount, 2).', '.$submission->status.')';
         app(DataEraser::class)->deleteSubmission($submission);
         AuditLog::record('payment_deleted', 'finance', 'Permanently deleted payment '.$label);
 

@@ -23,7 +23,7 @@ class PaymentReviewed extends PrsNotification
 
     public function message(): string
     {
-        return "{$this->submission->user->name} — {$this->submission->category->name} (RM ".number_format((float) $this->submission->amount, 2).') was '
+        return "{$this->submission->user->name} · {$this->submission->category->name} (RM ".number_format((float) $this->submission->amount, 2).') was '
             .strtolower($this->submission->statusLabel()).' by '.($this->submission->isOnline() ? 'online payment ('.$this->submission->gatewayLabel().')' : ($this->submission->verifier?->name ?? 'the system')).'.';
     }
 

@@ -1,5 +1,5 @@
 <x-layouts.app title="Registration checker">
-    <x-page-header title="Who hasn't registered?" subtitle="Paste the list of PRS members — PRS shows who already has an account and who still needs to register. Nothing is saved." :back="route('members.index')" />
+    <x-page-header title="Who hasn't registered?" subtitle="Paste the list of PRS members. PRS shows who already has an account and who still needs to register. Nothing is saved." :back="route('members.index')" />
 
     <div class="grid gap-5 lg:grid-cols-3">
         <form method="POST" action="{{ route('members.check.run') }}" class="card card-body space-y-3 {{ $result ? '' : 'lg:col-span-2' }}">
@@ -12,7 +12,7 @@
 (or simply one name per line)">{{ old('text', $text) }}</textarea>
             @error('text') <p class="error">{{ $message }}</p> @enderror
             <button class="btn-primary w-full sm:w-auto">Check</button>
-            <p class="text-xs text-muted">Payment lists work too — the amounts are ignored. Names are matched without caring about capitals, punctuation or "bin / binti".</p>
+            <p class="text-xs text-muted">Payment lists work too. The amounts are ignored. Names are matched without caring about capitals, punctuation or "bin / binti".</p>
         </form>
 
         @if ($result)
@@ -46,7 +46,7 @@
                 @if ($result['maybe'])
                     <div class="card">
                         <div class="border-b border-line px-4 py-3">
-                            <p class="card-title">Probably registered — please check <span class="font-normal text-muted">({{ count($result['maybe']) }})</span></p>
+                            <p class="card-title">Probably registered, please check <span class="font-normal text-muted">({{ count($result['maybe']) }})</span></p>
                             <p class="text-xs text-muted">The name is spelled a little differently from the account.</p>
                         </div>
                         <ul class="divide-y divide-line">
@@ -61,8 +61,8 @@
                 @endif
 
                 @if ($result['registered'])
-                    <details class="card">
-                        <summary class="cursor-pointer px-4 py-3 text-sm font-semibold text-ink">Registered ({{ count($result['registered']) }})</summary>
+                    <details class="card group">
+                        <summary class="flex min-h-12 cursor-pointer list-none items-center gap-3 px-4 py-3 text-sm font-semibold text-ink"><span class="flex-1">Registered <span class="font-normal text-muted">{{ count($result['registered']) }}</span></span><x-icon name="chevron-right" class="size-4 shrink-0 text-muted transition-transform duration-150 group-open:rotate-90" /></summary>
                         <ul class="divide-y divide-line border-t border-line">
                             @foreach ($result['registered'] as $r)
                                 <li class="flex items-center justify-between gap-3 px-4 py-2.5">
@@ -82,9 +82,9 @@
                 <p class="card-title">How it works</p>
                 <p>Paste the PRS member list (numbered like in WhatsApp, or one name per line). You get three lists:</p>
                 <ul class="list-disc space-y-1 pl-5">
-                    <li><b class="text-ink">Not registered</b> — tap <b>Copy names</b> and send them in the group.</li>
-                    <li><b class="text-ink">Check</b> — an account with a similar name exists.</li>
-                    <li><b class="text-ink">Registered</b> — already have an account.</li>
+                    <li><b class="text-ink">Not registered</b>: tap <b>Copy names</b> and send them in the group.</li>
+                    <li><b class="text-ink">Check</b>: an account with a similar name exists.</li>
+                    <li><b class="text-ink">Registered</b>: already have an account.</li>
                 </ul>
             </div>
         @endif

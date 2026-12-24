@@ -34,7 +34,7 @@ class PunchCardVisibilityTest extends TestCase
         $this->actingAs($facilitator)->get(route('attendance.index'))->assertOk();
 
         $this->actingAs($teacher)->get(route('dashboard'))->assertOk()
-            ->assertSee('Punch card is on')
-            ->assertSee('Live attendance');
+            ->assertSee('On since')
+            ->assertSee(route('attendance.monitor'));
     }
 }

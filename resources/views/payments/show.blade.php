@@ -121,9 +121,9 @@
                     <div class="card card-body space-y-3">
                         <div class="flex items-center gap-2">
                             <span class="grid size-6 place-items-center rounded-full bg-primary text-xs font-semibold text-on-primary">{{ ++$n }}</span>
-                            <p class="card-title">Pay online <span class="font-normal text-muted">— {{ $qrOnline ? 'online banking or DuitNow QR' : 'FPX online banking' }}</span></p>
+                            <p class="card-title">Pay online <span class="font-normal text-muted">· {{ $qrOnline ? 'online banking or DuitNow QR' : 'FPX online banking' }}</span></p>
                         </div>
-                        <p class="text-sm text-muted">{{ $qrOnline ? 'Pay with online banking, or scan the DuitNow QR with any banking / e-wallet app.' : 'Pay with your online banking.' }} It is approved automatically — no receipt, no waiting.</p>
+                        <p class="text-sm text-muted">{{ $qrOnline ? 'Pay with online banking, or scan the DuitNow QR with any banking / e-wallet app.' : 'Pay with your online banking.' }} It is approved automatically: no receipt, no waiting.</p>
                         @error('online') <p class="error">{{ $message }}</p> @enderror
                         @if ($needsPhone)
                             <div>
@@ -141,7 +141,7 @@
                                 Pay RM {{ number_format((float) $outstanding, 2) }} online
                             @endif
                         </button>
-                        <p class="text-center text-xs text-muted">You'll go to {{ $online->label() }} to choose your bank, then come back here.@if ($sandbox) <b class="text-amber-700">Test mode — no real money.</b>@endif</p>
+                        <p class="text-center text-xs text-muted">You'll go to {{ $online->label() }} to choose your bank, then come back here.@if ($sandbox) <b class="text-amber-700">Test mode, no real money.</b>@endif</p>
                     </div>
 
                     @if ($category->qrOn())
@@ -150,7 +150,7 @@
                 @endif
 
                 @if (! $online && ! $category->qrOn())
-                    <div class="card card-body text-sm text-muted">Payment isn't open yet — the finance team hasn't set up a way to pay. Please check again later.</div>
+                    <div class="card card-body text-sm text-muted">Payment isn't open yet. The finance team hasn't set up a way to pay. Please check again later.</div>
                 @endif
 
                 @if ($category->qrOn())
@@ -166,7 +166,7 @@
                         </div>
                         <div class="mt-4 grid gap-2 sm:grid-cols-2">
                             <a href="{{ route('payments.qr', [$category, 'download' => 1]) }}" class="btn-secondary"><x-icon name="download" class="size-4" /> Save QR</a>
-                            <button type="button" class="btn-primary" @click="$refs.upload.scrollIntoView({ behavior: 'smooth' })">I've paid — upload receipt</button>
+                            <button type="button" class="btn-primary" @click="$refs.upload.scrollIntoView({ behavior: 'smooth' })">Upload my receipt</button>
                         </div>
                         <p class="mt-3 text-xs text-muted">Tip: save the QR, then in your banking app choose “Scan QR → from gallery”.
                             Pay exactly @if ($isOrder)<b x-text="money(total)"></b>@else<b>RM {{ number_format((float) $outstanding, 2) }}</b>@endif.</p>

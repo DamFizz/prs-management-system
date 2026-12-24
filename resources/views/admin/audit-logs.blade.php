@@ -1,32 +1,31 @@
 <x-layouts.app title="Audit log">
+    @php($part = fn (string $module) => ['auth' => 'Sign-in'][$module] ?? ucfirst(str_replace('_', ' ', $module)))
     <x-page-header title="Audit log" subtitle="Who did what, and when." />
 
-    <div class="card">
-        <form class="flex flex-col gap-2 border-b border-line p-4 sm:flex-row">
-            <select name="module" class="input w-auto py-1.5" onchange="this.form.submit()">
-                <option value="">All modules</option>
-                @foreach ($modules as $m) <option value="{{ $m }}" @selected(request('module') === $m)>{{ ucfirst($m) }}</option> @endforeach
-            </select>
-            <input name="q" value="{{ request('q') }}" placeholder="Search description" class="input py-1.5 sm:w-64">
-        </form>
-        <div class="table-wrap">
-            <table class="table">
-                <thead><tr><th>When</th><th>User</th><th>Module</th><th>What happened</th><th class="hidden md:table-cell">IP</th></tr></thead>
-                <tbody>
-                    @forelse ($logs as $log)
-                        <tr>
-                            <td class="whitespace-nowrap text-muted">{{ $log->created_at->format('j M, g:i:s A') }}</td>
-                            <td class="whitespace-nowrap">{{ $log->user?->name ?? 'System' }}</td>
-                            <td><x-badge tone="purple">{{ $log->module }}</x-badge></td>
-                            <td>{{ $log->description }}</td>
-                            <td class="hidden font-mono text-xs text-muted md:table-cell">{{ $log->ip_address }}</td>
-                        </tr>
-                    @empty
-                        <tr><td colspan="5"><x-empty icon="history" title="No entries" /></td></tr>
-                    @endforelse
-                </tbody>
-            </table>
+    <form class="mb-4 grid grid-cols-[minmax(0,9rem)_minmax(0,1fr)] gap-2 sm:max-w-lg">
+        <select name="module" class="input bg-card ring-1 ring-line/60" aria-label="Part of PRS" onchange="this.form.submit()">
+            <option value="">Everything</option>
+            @foreach ($modules as $m) <option value="{{ $m }}" @selected(request('module') === $m)>{{ $part($m) }}</option> @endforeach
+        </select>
+        <input name="q" type="search" value="{{ request('q') }}" placeholder="Search" class="input bg-card ring-1 ring-line/60" aria-label="Search what happened">
+    </form>
+
+    @forelse ($logs->groupBy(fn ($log) => $log->created_at->format('Y-m-d')) as $entries)
+        @php($day = $entries->first()->created_at)
+        <h2 class="mb-2 mt-6 px-1 text-sm font-semibold text-ink first-of-type:mt-0">{{ $day->isToday() ? 'Today' : ($day->isYesterday() ? 'Yesterday' : $day->format('l, j M Y')) }}</h2>
+        <div class="card list overflow-hidden">
+            @foreach ($entries as $log)
+                <div class="flex gap-3 px-4 py-3 sm:px-5">
+                    <time class="w-[4.25rem] shrink-0 pt-px text-[13px] text-muted tabular-nums" datetime="{{ $log->created_at->toIso8601String() }}">{{ $log->created_at->format('g:i A') }}</time>
+                    <div class="min-w-0 flex-1">
+                        <p class="text-[15px] leading-snug text-ink">{{ $log->description }}</p>
+                        <p class="row-sub">{{ $log->user && ! str_contains((string) $log->description, $log->user->name) ? $log->user->name.' · ' : ($log->user ? '' : 'System · ') }}{{ $part($log->module) }}@if ($log->ip_address)<span class="hidden sm:inline"> · {{ $log->ip_address }}</span>@endif</p>
+                    </div>
+                </div>
+            @endforeach
         </div>
-        <div class="border-t border-line p-4">{{ $logs->links() }}</div>
-    </div>
+    @empty
+        <div class="card"><x-empty icon="history" title="Nothing found" text="Try another word, or show everything." /></div>
+    @endforelse
+    <div class="mt-4">{{ $logs->links() }}</div>
 </x-layouts.app>

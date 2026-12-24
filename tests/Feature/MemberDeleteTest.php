@@ -78,12 +78,15 @@ class MemberDeleteTest extends TestCase
 
         $this->actingAs($admin)->get(route('members.index'))
             ->assertSee(route('members.edit', $facilitator))
-            ->assertSee('title="Delete"', false);
+            ->assertSee('Tick '.$facilitator->name)
+            ->assertDontSee('Tick '.$admin->name);
+        $this->actingAs($admin)->get(route('members.show', $facilitator))->assertSee('Delete account');
 
         $this->actingAs($this->makeUser('mt'))->get(route('members.index'))
             ->assertOk()
             ->assertSee(route('members.edit', $facilitator))
-            ->assertDontSee(route('members.edit', $admin));
+            ->assertDontSee(route('members.edit', $admin))
+            ->assertDontSee('Tick '.$admin->name);
     }
 
     public function test_admin_can_set_a_specific_password_that_must_be_changed(): void

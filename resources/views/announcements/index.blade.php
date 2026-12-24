@@ -25,7 +25,7 @@
                     </div>
                 </article>
             @empty
-                <div class="card"><x-empty icon="megaphone" title="No announcements yet" /></div>
+                <div class="card"><x-empty compact icon="megaphone" title="No announcements yet" /></div>
             @endforelse
             <div>{{ $announcements->links() }}</div>
         </div>

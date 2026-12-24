@@ -2,7 +2,7 @@
     <div class="min-w-0">
         <p class="text-sm font-medium text-ink">Phone notifications</p>
         <p class="text-xs text-muted">
-            <span x-show="state === 'on'">On — you'll get roll calls and updates on this device.</span>
+            <span x-show="state === 'on'">On. You'll get roll calls and updates on this device.</span>
             <span x-show="state === 'off'">Get roll calls and updates even when PRS is closed.</span>
             <span x-show="state === 'denied'">Blocked in your browser settings for this site.</span>
             <span x-show="state === 'ios-install'">On iPhone: tap Share → "Add to Home Screen", then open PRS from there.</span>

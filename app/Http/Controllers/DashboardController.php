@@ -6,8 +6,6 @@ use App\Models\Announcement;
 use App\Models\AttendanceIncident;
 use App\Models\AttendanceRecord;
 use App\Models\AttendanceSession;
-use App\Models\PaymentCategory;
-use App\Models\PaymentRosterEntry;
 use App\Models\PaymentSubmission;
 use App\Models\Program;
 use App\Models\User;
@@ -81,41 +79,13 @@ class DashboardController extends Controller
     }
 
     /**
-     * Money collected so far, per payment category.
-     *
-     * Approved payments are copied onto the category's payment list (with what was recorded from
-     * imported WhatsApp lists), so the list total is the real figure. Payments approved before a
-     * list existed are only in submissions, hence the larger of the two per category.
-     *
      * @return array{total: float, pending: float, pendingCount: int, categories: list<array<string, mixed>>}
      */
     private function money(): array
     {
-        $approved = PaymentSubmission::where('status', PaymentSubmission::APPROVED)
-            ->selectRaw('category_id, SUM(amount) as total, COUNT(*) as n')->groupBy('category_id')->get()->keyBy('category_id');
-        $listed = PaymentRosterEntry::query()
-            ->selectRaw('category_id, SUM(amount_paid) as total, COUNT(*) as n')->groupBy('category_id')->get()->keyBy('category_id');
-        $paidPeople = PaymentRosterEntry::where('status', PaymentRosterEntry::PAID)
-            ->selectRaw('category_id, COUNT(*) as n')->groupBy('category_id')->pluck('n', 'category_id');
-
-        $categories = PaymentCategory::query()->orderByDesc('is_active')->orderBy('name')->get()
-            ->map(function (PaymentCategory $c) use ($approved, $listed, $paidPeople) {
-                $collected = max((float) ($approved[$c->id]->total ?? 0), (float) ($listed[$c->id]->total ?? 0));
-                $listCount = (int) ($listed[$c->id]->n ?? 0);
-                $due = (float) $c->amount;
-
-                return [
-                    'category' => $c,
-                    'collected' => $collected,
-                    // A target only when there is a list of who should pay and a fixed price.
-                    'expected' => $listCount > 0 && $due > 0 && ! $c->isOrder() ? $due * $listCount : null,
-                    'paid' => max((int) ($paidPeople[$c->id] ?? 0), (int) ($approved[$c->id]->n ?? 0)),
-                    'listCount' => $listCount,
-                ];
-            })
+        $categories = $this->payments->collected()
             ->filter(fn ($row) => $row['collected'] > 0 || $row['category']->is_active)
             ->values()->all();
-
         $pending = PaymentSubmission::where('status', PaymentSubmission::PENDING);
 
         return [

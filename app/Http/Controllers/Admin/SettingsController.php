@@ -204,7 +204,7 @@ class SettingsController extends Controller
 
         return redirect()->route('admin.settings.index', ['tab' => 'connections'])->with('success', ($sandbox
             ? 'Online payment is on in test mode (no real money).'
-            : 'Online payment is on.').($qr ? ' DuitNow QR will be offered next to online banking — try a payment to see it.' : ''));
+            : 'Online payment is on.').($qr ? ' DuitNow QR will be offered next to online banking. Try a payment to see it.' : ''));
     }
 
     public function toyyibpayOff(): RedirectResponse
@@ -252,7 +252,7 @@ class SettingsController extends Controller
 
         return redirect()->route('admin.settings.index', ['tab' => 'connections'])->with('success', $result === 'offline'
             ? 'Saved, but Billplz could not be reached to double-check the keys. Try a payment to make sure.'
-            : 'Online payment is on'.($sandbox ? ' in test mode (no real money).' : ' — payers can now pay with FPX / DuitNow.'));
+            : 'Online payment is on'.($sandbox ? ' in test mode (no real money).' : '. Payers can now pay with FPX / DuitNow.'));
     }
 
     public function billplzOff(): RedirectResponse

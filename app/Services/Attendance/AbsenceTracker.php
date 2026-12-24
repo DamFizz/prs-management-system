@@ -9,8 +9,10 @@ use App\Models\AttendanceSession;
 use App\Models\LocationPing;
 use App\Models\User;
 use App\Notifications\SuspectedPontengDetected;
+use App\Support\Duration;
 use App\Support\Notifier;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
 
 /**
  * Turns a stream of GPS readings into absence periods and attendance states.
@@ -164,7 +166,7 @@ class AbsenceTracker
                 [
                     'session_id' => $session->id, 'user_id' => $record->user_id, 'detected_at' => $now,
                     'absence_seconds' => $record->unverifiedSecondsAt($now),
-                    'details' => 'No location updates for a long time. This is not proof of ponteng — the phone may have been locked, offline or out of battery.',
+                    'details' => 'No location updates for a long time. This is not proof of ponteng. The phone may have been locked, offline or out of battery.',
                 ],
             );
         }
@@ -200,7 +202,7 @@ class AbsenceTracker
             [
                 'session_id' => $session->id, 'user_id' => $record->user_id, 'detected_at' => $now,
                 'absence_seconds' => $outsideTotal,
-                'details' => sprintf('Outside the attendance location for a total of %d min across %d period(s); the limit is %d min.', intdiv($outsideTotal, 60), $periods, $session->absence_threshold_min),
+                'details' => sprintf('Outside the attendance area for %s in total, over %d %s. The limit is %d min.', Duration::minutes(intdiv($outsideTotal, 60)), $periods, Str::plural('time', $periods), $session->absence_threshold_min),
             ],
         );
 

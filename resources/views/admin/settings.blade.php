@@ -2,7 +2,7 @@
     <div x-data="{ tab: @js($tab) }" x-init="$watch('tab', t => history.replaceState(null, '', '?tab=' + t))">
         <x-page-header title="Settings" subtitle="Connect outside services and set a few basics. Everything here can be changed later." />
 
-        <div class="mb-5 grid grid-cols-2 gap-1.5 rounded-[14px] bg-card p-1.5 ring-1 ring-line sm:inline-grid sm:grid-flow-col sm:grid-cols-none">
+        <div class="mb-5 grid grid-cols-2 gap-1.5 rounded-[16px] bg-card p-1.5 ring-1 ring-line/60 sm:inline-grid sm:grid-flow-col sm:grid-cols-none">
             @foreach (['connections' => 'Connections', 'general' => 'Basics', 'maintenance' => 'Maintenance', 'advanced' => 'Advanced'] as $key => $label)
                 <button type="button" class="tab" :class="tab === '{{ $key }}' && 'tab-active'" @click="tab = '{{ $key }}'">{{ $label }}</button>
             @endforeach
@@ -12,7 +12,7 @@
         <div x-show="tab === 'connections'" class="space-y-3">
             @php
                 $status = fn (bool $on, string $onText = 'On', string $offText = 'Not set up') => $on
-                    ? '<span class="badge-green"><span class="size-1.5 rounded-full bg-emerald-500"></span>'.e($onText).'</span>'
+                    ? '<span class="badge-green">'.e($onText).'</span>'
                     : '<span class="badge-gray">'.e($offText).'</span>';
             @endphp
 
@@ -23,12 +23,11 @@
                 <div class="flex items-center gap-3 p-4 sm:p-5">
                     <span class="icon-chip bg-emerald-50 text-emerald-700"><x-icon name="wallet" /></span>
                     <div class="min-w-0 flex-1">
-                        <p class="card-title">Online payment</p>
+                        <p class="card-title flex flex-wrap items-center gap-x-2.5">Online payment {!! $status($payOn, $payTest ? 'Test mode' : 'On') !!}</p>
                         <p class="text-xs text-muted">Payers pay with FPX online banking and it's approved by itself.{{ $payOn ? ' Using '.($toyyibpay['on'] ? 'ToyyibPay' : 'Billplz').'.' : '' }}</p>
                     </div>
-                    {!! $status($payOn, $payTest ? 'Test mode' : 'On') !!}
                 </div>
-                <div class="flex flex-wrap gap-2 border-t border-line px-4 py-3 sm:px-5">
+                <div class="-mt-1 flex flex-wrap gap-2 pb-4 pl-14 pr-4 sm:-mt-2 sm:pb-5 sm:pl-[3.75rem]">
                     <button type="button" class="btn-secondary btn-sm" @click="open = !open">{{ $payOn ? 'Change' : 'Set up' }}</button>
                     @if ($toyyibpay['on'] && ! $toyyibpay['from_server'])
                         <form method="POST" action="{{ route('admin.settings.toyyibpay-off') }}" data-confirm="Turn off online payment? Receipt upload keeps working.">
@@ -56,7 +55,7 @@
                         @endif
                         <div>
                             <label class="label" for="secret_key">User Secret Key</label>
-                            <input id="secret_key" name="secret_key" class="input font-mono" autocomplete="off" spellcheck="false" placeholder="{{ $toyyibpay['key_hint'] ? 'Saved ('.$toyyibpay['key_hint'].') — leave empty to keep' : 'e.g. w5x7srq7-pdpk-0m4y-bpkm-5ijb6pl7c0ah' }}">
+                            <input id="secret_key" name="secret_key" class="input font-mono" autocomplete="off" spellcheck="false" placeholder="{{ $toyyibpay['key_hint'] ? 'Saved ('.$toyyibpay['key_hint'].'). Leave empty to keep it.' : 'e.g. w5x7srq7-pdpk-0m4y-bpkm-5ijb6pl7c0ah' }}">
                             @error('secret_key', 'toyyibpay') <p class="error">{{ $message }}</p> @enderror
                         </div>
                         <label class="flex items-center justify-between gap-4 rounded-xl bg-card p-3 ring-1 ring-line">
@@ -109,7 +108,7 @@
                         @endif
                         <div>
                             <label class="label" for="api_key">API Secret Key</label>
-                            <input id="api_key" name="api_key" class="input font-mono" autocomplete="off" spellcheck="false" placeholder="{{ $billplz['key_hint'] ? 'Saved ('.$billplz['key_hint'].') — leave empty to keep' : 'Paste here' }}">
+                            <input id="api_key" name="api_key" class="input font-mono" autocomplete="off" spellcheck="false" placeholder="{{ $billplz['key_hint'] ? 'Saved ('.$billplz['key_hint'].'). Leave empty to keep it.' : 'Paste here' }}">
                             @error('api_key', 'billplz') <p class="error">{{ $message }}</p> @enderror
                         </div>
                         <div>
@@ -141,12 +140,11 @@
                 <div class="flex items-center gap-3 p-4 sm:p-5">
                     <span class="icon-chip bg-sky-50 text-sky-700"><x-icon name="send" /></span>
                     <div class="min-w-0 flex-1">
-                        <p class="card-title">Telegram</p>
+                        <p class="card-title flex flex-wrap items-center gap-x-2.5">Telegram {!! $status($telegram['on']) !!}</p>
                         <p class="text-xs text-muted">{{ $telegram['bot'] ? 'Bot @'.$telegram['bot'].' sends payment and attendance alerts.' : 'A bot sends payment and attendance alerts to people who link it.' }}</p>
                     </div>
-                    {!! $status($telegram['on']) !!}
                 </div>
-                <div class="flex flex-wrap gap-2 border-t border-line px-4 py-3 sm:px-5">
+                <div class="-mt-1 flex flex-wrap gap-2 pb-4 pl-14 pr-4 sm:-mt-2 sm:pb-5 sm:pl-[3.75rem]">
                     <button type="button" class="btn-secondary btn-sm" @click="open = !open">{{ $telegram['on'] ? 'Change bot' : 'Set up' }}</button>
                     @if ($telegram['on'])
                         <form method="POST" action="{{ route('admin.settings.telegram-test') }}">@csrf <button class="btn-ghost btn-sm">Send me a test</button></form>
@@ -182,12 +180,11 @@
                 <div class="flex items-center gap-3 p-4 sm:p-5">
                     <span class="icon-chip bg-amber-50 text-amber-700"><x-icon name="lock" /></span>
                     <div class="min-w-0 flex-1">
-                        <p class="card-title">Email for "Forgot password"</p>
+                        <p class="card-title flex flex-wrap items-center gap-x-2.5">Email for "Forgot password" {!! $status($mail['on'], 'On', 'Off') !!}</p>
                         <p class="text-xs text-muted">{{ $mail['on'] ? 'Sent from '.$mail['address'].'.' : 'Optional. Without it, you reset passwords from Members.' }}</p>
                     </div>
-                    {!! $status($mail['on'], 'On', 'Off') !!}
                 </div>
-                <div class="flex flex-wrap gap-2 border-t border-line px-4 py-3 sm:px-5">
+                <div class="-mt-1 flex flex-wrap gap-2 pb-4 pl-14 pr-4 sm:-mt-2 sm:pb-5 sm:pl-[3.75rem]">
                     <button type="button" class="btn-secondary btn-sm" @click="open = !open">{{ $mail['on'] ? 'Change' : 'Set up' }}</button>
                     @if ($mail['on'] && ! $mail['from_server'])
                         <form method="POST" action="{{ route('admin.settings.mail-off') }}" data-confirm="Turn off email?">
@@ -223,11 +220,10 @@
             <div class="card flex flex-wrap items-center gap-3 p-4 sm:p-5">
                 <span class="icon-chip bg-brand-50 text-brand-700"><x-icon name="bell" /></span>
                 <div class="min-w-0 flex-1">
-                    <p class="card-title">Phone notifications</p>
+                    <p class="card-title flex flex-wrap items-center gap-x-2.5">Phone notifications {!! $status(true) !!}</p>
                     <p class="text-xs text-muted">Pop-up alerts on phones that installed PRS.</p>
                 </div>
                 @if ($push['on'])
-                    {!! $status(true) !!}
                 @else
                     <form method="POST" action="{{ route('admin.settings.push') }}">@csrf <button class="btn-primary btn-sm">Turn on</button></form>
                 @endif

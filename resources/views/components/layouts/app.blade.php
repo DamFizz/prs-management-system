@@ -31,12 +31,12 @@
                 </a>
                 <div class="flex-1"></div>
                 <x-theme-toggle />
-                <a href="{{ route('notifications.index') }}" class="relative grid size-10 place-items-center rounded-full text-brand-700 transition hover:bg-fill active:scale-90" aria-label="Notifications">
+                <a href="{{ route('notifications.index') }}" class="relative grid size-11 place-items-center rounded-full text-brand-700 transition hover:bg-fill active:scale-95" aria-label="Notifications">
                     <x-icon name="bell" />
-                    <span x-cloak x-show="$store.notif.unread > 0" :key="$store.notif.unread" class="animate-pop absolute right-1 top-1 grid min-w-[18px] place-items-center rounded-full bg-pop px-1 text-[10px] font-bold leading-[18px] text-white ring-2 ring-card" x-text="$store.notif.unread > 9 ? '9+' : $store.notif.unread"></span>
+                    <span x-cloak x-show="$store.notif.unread > 0" class="absolute right-1 top-1 grid min-w-[18px] place-items-center rounded-full bg-pop px-1 text-[11px] font-bold leading-[18px] text-white ring-2 ring-card" x-text="$store.notif.unread > 9 ? '9+' : $store.notif.unread"></span>
                 </a>
                 <div class="relative" x-data="{ open: false }" @click.outside="open = false">
-                    <button type="button" @click="open = !open" class="flex items-center gap-2 rounded-full p-1 transition hover:bg-fill active:scale-95" aria-label="My account">
+                    <button type="button" @click="open = !open" class="flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full p-1 transition hover:bg-fill active:scale-95" :aria-expanded="open" aria-label="My account">
                         <span class="grid size-8 place-items-center rounded-full bg-brand-100 text-xs font-bold text-brand-700">{{ $user->initials() }}</span>
                         <span class="hidden text-left sm:block">
                             <span class="block max-w-40 truncate text-sm font-semibold leading-4 text-ink">{{ $user->name }}</span>
@@ -61,7 +61,7 @@
         <main class="mx-auto max-w-5xl px-4 pb-32 pt-5 sm:px-6 sm:pt-7 lg:pb-12">
             @if ($pushKey ?? null)
                 <div x-data="pushToggle(@js($pushKey), @js(['store' => route('push.store'), 'destroy' => route('push.destroy')]))">
-                    <div x-data="pushPrompt" x-cloak x-show="visible" x-transition:enter="transition duration-300 ease-[cubic-bezier(0.23,1,0.32,1)]" x-transition:enter-start="opacity-0 -translate-y-2" x-transition:leave="transition duration-200" x-transition:leave-end="opacity-0 scale-95"
+                    <div x-data="pushPrompt" x-cloak x-show="visible" x-transition:enter="transition duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]" x-transition:enter-start="opacity-0 -translate-y-2" x-transition:leave="transition duration-200" x-transition:leave-end="opacity-0 scale-95"
                          class="mb-4 flex items-center gap-3 rounded-2xl bg-brand-900 p-3.5 text-white shadow-lg shadow-brand-900/20 dark:bg-brand-100 dark:text-ink">
                         <span class="grid size-10 shrink-0 place-items-center rounded-xl bg-white/15"><x-icon name="bell" class="size-5" /></span>
                         <div class="min-w-0 flex-1">
@@ -87,7 +87,7 @@
         </main>
     </div>
 
-    {{-- Phone bottom bar: a floating glass pill --}}
+    {{-- Phone bottom bar: a floating pill --}}
     <nav class="bottom-float fixed inset-x-3 z-30 mx-auto max-w-md transition-opacity duration-150 lg:hidden" :class="sheet && 'opacity-0'" aria-label="Main">
         <div class="glass-pill grid gap-0.5 p-1" style="grid-template-columns: repeat({{ count($mobile) + 1 }}, minmax(0, 1fr))">
             @foreach ($mobile as $item)
@@ -106,13 +106,13 @@
                 </span>
                 More
                 @if ($moreBadge > 0)
-                    <span class="animate-pop absolute right-[calc(50%-24px)] top-0.5 z-10 grid min-w-[18px] place-items-center rounded-full bg-pop px-1 text-[10px] font-bold leading-[18px] text-white ring-2 ring-card">{{ $moreBadge > 9 ? '9+' : $moreBadge }}</span>
+                    <span class="animate-pop absolute right-[calc(50%-24px)] top-0.5 z-10 grid min-w-[18px] place-items-center rounded-full bg-pop px-1 text-[11px] font-bold leading-[18px] text-white ring-2 ring-card">{{ $moreBadge > 9 ? '9+' : $moreBadge }}</span>
                 @endif
             </button>
         </div>
     </nav>
 
-    {{-- "More" sheet: slides up from the bottom with a little bounce --}}
+    {{-- "More" menu: grows out of the bottom pill, drag down to close (resources/js/sheet.js) --}}
     <div x-cloak x-show="sheet" class="fixed inset-0 z-40 lg:hidden" role="dialog" aria-modal="true" aria-label="All pages">
         {{-- Only opacity and transform animate (no blur while moving) so it stays smooth on any phone. --}}
         <div class="sheet-dim absolute inset-0" @click="sheet = false"
@@ -121,15 +121,12 @@
              x-show="sheet"
              x-transition:enter="sheet-morph" x-transition:enter-start="sheet-as-pill" x-transition:enter-end="sheet-as-sheet"
              x-transition:leave="sheet-morph sheet-morph-out" x-transition:leave-start="sheet-as-sheet" x-transition:leave-end="sheet-as-pill"
-             x-data="{ startY: null, dy: 0, t0: 0 }"
-             @touchstart.passive="if ($el.scrollTop <= 0) { startY = $event.touches[0].clientY; t0 = Date.now(); $el.style.transition = 'none' }"
-             @touchmove.passive="if (startY !== null) { const d = $event.touches[0].clientY - startY; dy = d > 0 ? d : d / 6; $el.style.transform = `translateY(${dy}px)` }"
-             @touchend="$el.style.transition = ''; const v = dy / Math.max(1, Date.now() - t0); if (dy > 100 || (dy > 20 && v > 0.45)) { sheet = false } $el.style.transform = ''; startY = null; dy = 0">
+             x-data="dragSheet" @touchstart.passive="grab($event)" @touchmove.passive="drag($event)" @touchend="letGo()" @touchcancel="letGo()">
             <div class="sticky top-0 z-10 bg-surface px-4 pb-2 pt-2.5">
                 <div class="mx-auto h-[5px] w-9 rounded-full bg-muted/40"></div>
                 <div class="mt-2 flex items-center justify-between">
                     <p class="text-[17px] font-semibold text-ink">Menu</p>
-                    <button type="button" class="grid size-[30px] place-items-center rounded-full bg-fill text-muted transition active:scale-90" @click="sheet = false" aria-label="Close"><x-icon name="x" class="size-4" /></button>
+                    <button type="button" class="hit relative grid size-[30px] place-items-center rounded-full bg-fill text-muted transition active:scale-95" @click="sheet = false" aria-label="Close"><x-icon name="x" class="size-4" /></button>
                 </div>
             </div>
             <div class="space-y-6 px-4 pb-5 pt-2">
@@ -146,7 +143,7 @@
                     {{-- Pages already on the bottom bar are not repeated here. --}}
                     @php($items = array_values(array_filter($items, fn ($i) => ! in_array($i['route'], $inBar, true))))
                     @continue($items === [])
-                    <section class="sheet-tile">
+                    <section>
                         <p class="section-label px-1">{{ $heading !== '' ? $heading : 'General' }}</p>
                         <div class="tile-grid">
                             @foreach ($items as $item)
@@ -182,7 +179,7 @@
                     <span class="block text-sm font-semibold text-ink" x-text="t.title"></span>
                     <span class="line-clamp-2 block text-xs text-muted" x-text="t.message"></span>
                 </span>
-                <button type="button" class="grid size-7 shrink-0 place-items-center rounded-lg text-muted hover:bg-surface" @click.prevent.stop="close(t.key)" aria-label="Dismiss"><x-icon name="x" class="size-4" /></button>
+                <button type="button" class="hit relative grid size-7 shrink-0 place-items-center rounded-lg text-muted hover:bg-surface" @click.prevent.stop="close(t.key)" aria-label="Dismiss"><x-icon name="x" class="size-4" /></button>
             </a>
         </template>
     </div>

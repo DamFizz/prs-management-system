@@ -15,7 +15,7 @@ class RollCallIssued extends PrsNotification
 
     public function title(): string
     {
-        return 'Roll call — confirm your location';
+        return 'Roll call: confirm your location';
     }
 
     public function message(): string

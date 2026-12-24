@@ -12,7 +12,7 @@
                 <div><label class="label" for="email">Email</label><input id="email" type="email" name="email" class="input" required value="{{ old('email', $member->email) }}"></div>
                 <div><label class="label" for="phone">Phone</label><input id="phone" name="phone" class="input" value="{{ old('phone', $member->phone) }}"></div>
                 <div class="sm:col-span-2">
-                    <p class="label">Roles <span class="font-normal text-muted">— tick one or more (e.g. MT + Bendahari)</span></p>
+                    <p class="label">Roles <span class="font-normal text-muted">(tick one or more, e.g. MT + Bendahari)</span></p>
                     @php($picked = old('roles', $roles))
                     <div class="flex flex-wrap gap-2">
                         @foreach (\App\Support\Access::roles() as $key => $r)

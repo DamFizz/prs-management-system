@@ -52,7 +52,7 @@
         <div class="card card-body">
             <p class="card-title">Roll calls</p>
             @forelse ($rollCalls as $rc)
-                <p class="mt-2 text-sm text-muted">{{ $rc->issued_at->format('g:i A') }} by {{ $rc->issuer?->name }} — {{ $rc->answered_count }} / {{ $rc->responses_count }} confirmed inside</p>
+                <p class="mt-2 text-sm text-muted">{{ $rc->issued_at->format('g:i A') }} by {{ $rc->issuer?->name }} · {{ $rc->answered_count }} / {{ $rc->responses_count }} confirmed inside</p>
             @empty
                 <p class="mt-2 text-sm text-muted">No roll calls in this session.</p>
             @endforelse

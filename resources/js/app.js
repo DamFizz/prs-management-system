@@ -14,6 +14,7 @@ import { registerLive } from './live';
 import { registerFeel } from './feel';
 import { registerConfirm } from './confirm';
 import { registerLiveMap } from './live-map';
+import { registerSheet } from './sheet';
 
 Alpine.plugin(sort);
 Alpine.plugin(collapse);
@@ -27,6 +28,7 @@ registerTheme(Alpine);
 registerPaymentOrder(Alpine);
 registerLive(Alpine);
 registerLiveMap(Alpine);
+registerSheet(Alpine);
 
 window.Alpine = Alpine;
 window.prsRememberEmail = rememberEmail;

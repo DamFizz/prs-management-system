@@ -53,7 +53,7 @@
             <div x-show="shape === 'outline'" x-cloak class="flex flex-wrap items-center gap-2">
                 <p class="flex-1 text-xs text-muted">
                     <span x-show="points.length < 3">Zoom in, then tap each corner of the hall (<span x-text="points.length"></span>/3 or more).</span>
-                    <span x-show="points.length >= 3" class="font-medium text-emerald-700"><span x-text="points.length"></span> corners — drag a corner to adjust.</span>
+                    <span x-show="points.length >= 3" class="font-medium text-emerald-700"><span x-text="points.length"></span> corners. Drag one to adjust.</span>
                 </p>
                 <button type="button" class="btn-ghost btn-sm" @click="undoCorner()" :disabled="!points.length">Undo</button>
                 <button type="button" class="btn-ghost btn-sm text-red-600" @click="clearCorners()" :disabled="!points.length">Clear</button>

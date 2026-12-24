@@ -294,6 +294,11 @@ class ToyyibPayTest extends TestCase
             ->assertSee('RM 20.00 waiting to be checked', false)
             ->assertSee('/ 40', false);       // 2 people on the fee list x RM20
 
+        // Finance and Reports show the very same total.
+        $admin = $this->makeUser('admin');
+        $this->actingAs($admin)->get(route('finance.index'))->assertOk()->assertSee('RM 70.00');
+        $this->actingAs($admin)->get(route('reports.index'))->assertOk()->assertSee('RM 70.00');
+
         $this->actingAs($payer)->get(route('dashboard'))->assertOk()->assertDontSee('Money collected');
     }
 }

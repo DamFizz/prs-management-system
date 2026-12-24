@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Support\Access;
+use App\Support\PersonName;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -119,9 +120,13 @@ class User extends Authenticatable implements WebAuthnAuthenticatable
 
     public function initials(): string
     {
-        $parts = preg_split('/\s+/', trim($this->name)) ?: ['?'];
+        return PersonName::initials($this->name);
+    }
 
-        return mb_strtoupper(mb_substr($parts[0], 0, 1).(isset($parts[1]) ? mb_substr($parts[1], 0, 1) : ''));
+    /** What to call them: "Arif" for "MUHAMMAD ARIF HAKIM BIN ...". */
+    public function shortName(): string
+    {
+        return PersonName::short($this->name);
     }
 
     /**

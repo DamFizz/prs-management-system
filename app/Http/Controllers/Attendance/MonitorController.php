@@ -12,6 +12,7 @@ use App\Models\Setting;
 use App\Models\User;
 use App\Services\Attendance\AttendanceService;
 use App\Services\Attendance\Flags;
+use App\Support\Duration;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -89,6 +90,8 @@ class MonitorController extends Controller
             'records' => $records->sortBy(fn (AttendanceRecord $r) => [$order[$r->state] ?? 99, $r->user->name])->values()->map(fn (AttendanceRecord $r) => [
                 'id' => $r->id,
                 'name' => $r->user->name,
+                'short' => $r->user->shortName(),
+                'initials' => $r->user->initials(),
                 'state' => $r->state,
                 'state_label' => $r->stateLabel(),
                 'tone' => $r->stateTone(),
@@ -98,7 +101,8 @@ class MonitorController extends Controller
                 'distance' => $r->last_distance_m,
                 'accuracy' => $r->last_accuracy_m,
                 'last_seen' => $r->last_ping_at ? $r->last_ping_at->diffForHumans(short: true) : '—',
-                'outside_min' => intdiv($r->isOpen() ? $r->outsideSecondsAt($now) : $r->outside_seconds, 60),
+                'outside_min' => $outside = intdiv($r->isOpen() ? $r->outsideSecondsAt($now) : $r->outside_seconds, 60),
+                'outside_text' => Duration::minutes($outside),
                 'unverified_min' => intdiv($r->isOpen() ? $r->unverifiedSecondsAt($now) : $r->unverified_seconds, 60),
                 'permission_lost' => $r->location_permission_lost,
                 'flags' => array_map([Flags::class, 'label'], $r->flag_reasons ?? []),

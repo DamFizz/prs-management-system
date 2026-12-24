@@ -3,7 +3,7 @@
         :subtitle="$program->start_date->format('j M Y').($program->start_date->ne($program->end_date) ? ' – '.$program->end_date->format('j M Y') : '').($program->venue ? ' · '.$program->venue : '')">
         @if ($canManage)
             <x-slot:actions>
-                @if ($program->status === 'draft') <x-badge tone="gray">Draft — only staff can see this</x-badge> @endif
+                @if ($program->status === 'draft') <x-badge tone="gray">Draft, only staff can see this</x-badge> @endif
                 <a href="{{ route('tentative.edit', $program) }}" class="btn-secondary btn-sm"><x-icon name="edit" class="size-4" /> Edit program</a>
             </x-slot:actions>
         @endif
@@ -24,9 +24,9 @@
     @endphp
 
     @if ($canManage)
-        <details class="card card-body mb-6" @if ($errors->any()) open @endif>
-            <summary class="cursor-pointer text-sm font-semibold text-brand-900"><x-icon name="plus" class="mr-1 inline size-4" /> Add activity</summary>
-            <form method="POST" action="{{ route('tentative.activities.store', $program) }}" class="mt-4">
+        <details class="card group mb-6 px-4 sm:px-5" @if ($errors->any()) open @endif>
+            <summary class="flex min-h-14 cursor-pointer list-none items-center gap-3 text-[15px] font-semibold text-brand-900"><x-icon name="plus" class="size-4" /><span class="flex-1">Add activity</span><x-icon name="chevron-right" class="size-4 shrink-0 text-muted transition-transform duration-150 group-open:rotate-90" /></summary>
+            <form method="POST" action="{{ route('tentative.activities.store', $program) }}" class="pb-5 pt-1">
                 @csrf
                 @include('tentative.partials.activity-fields', ['activity' => null, 'f' => $activityFields()])
                 <button class="btn-primary mt-4">Add activity</button>

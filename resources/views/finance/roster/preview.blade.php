@@ -24,7 +24,7 @@
                 <select id="category_id" name="category_id" class="input" x-model="cat">
                     <option value="">New category…</option>
                     @foreach ($categories as $c)
-                        <option value="{{ $c->id }}">{{ $c->name }} — {{ $c->priceLabel() }}</option>
+                        <option value="{{ $c->id }}">{{ $c->name }} · {{ $c->priceLabel() }}</option>
                     @endforeach
                 </select>
             </div>

@@ -4,7 +4,7 @@
             <x-icon name="fingerprint" class="size-8" />
         </div>
         <h1 class="text-xl font-semibold tracking-tight text-ink">Set up fingerprint / Face ID</h1>
-        <p class="muted mt-1">Hi {{ auth()->user()->name }}! Next time, log in with one touch — no email or password.</p>
+        <p class="muted mt-1">Hi {{ auth()->user()->name }}! Next time, log in with one touch, no email or password.</p>
 
         <template x-if="error">
             <p class="mt-4 rounded-lg bg-red-50 px-3 py-2 text-left text-sm text-red-700" x-text="error"></p>
@@ -22,14 +22,14 @@
             <template x-if="done">
                 <p class="rounded-lg bg-emerald-50 px-3 py-2 text-sm font-medium text-emerald-700">✓ Done! Taking you to PRS…</p>
             </template>
-            <p class="text-xs text-muted">Your phone will ask for your fingerprint, face or screen lock. Your fingerprint never leaves your phone — PRS only stores a secure key.</p>
+            <p class="text-xs text-muted">Your phone will ask for your fingerprint, face or screen lock. Your fingerprint never leaves your phone. PRS only stores a secure key.</p>
             <template x-if="!done">
                 <div class="rounded-lg bg-surface p-3 text-left text-xs text-muted">
                     <p class="font-medium text-ink">Fingerprint sensor not responding?</p>
-                    <p class="mt-1">Some phones (often with an under-screen sensor) don't allow the fingerprint for websites. In the prompt, choose <b>Use screen lock</b> / <b>PIN</b> instead — it works the same. Or just carry on with your password:</p>
+                    <p class="mt-1">Some phones (often with an under-screen sensor) don't allow the fingerprint for websites. In the prompt, choose <b>Use screen lock</b> / <b>PIN</b> instead. It works the same. Or just carry on with your password:</p>
                     <form method="POST" action="{{ route('passkeys.skip') }}" class="mt-2">
                         @csrf
-                        <button class="btn-secondary btn-sm w-full">Skip — use my password on this phone</button>
+                        <button class="btn-secondary btn-sm w-full">Use my password on this phone</button>
                     </form>
                 </div>
             </template>

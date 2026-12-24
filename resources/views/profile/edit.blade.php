@@ -9,7 +9,7 @@
                 <div><label class="label" for="email">Email</label><input id="email" name="email" type="email" class="input" required value="{{ old('email', $user->email) }}"></div>
                 <div><label class="label" for="phone">Phone</label><input id="phone" name="phone" class="input" value="{{ old('phone', $user->phone) }}"></div>
             </div>
-            <p class="text-xs text-muted">Role: <b>{{ $user->roleLabel() }}</b> — roles are managed by the PRS admin.</p>
+            <p class="text-xs text-muted">Role: <b>{{ $user->roleLabel() }}</b>. Roles are managed by the PRS admin.</p>
             <button class="btn-primary">Save profile</button>
         </form>
 

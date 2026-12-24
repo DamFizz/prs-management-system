@@ -1,5 +1,5 @@
 <x-layouts.app title="WhatsApp">
-    <x-page-header title="WhatsApp alerts" subtitle="Get your PRS alerts in WhatsApp — free. You get the same alerts as Telegram." />
+    <x-page-header title="WhatsApp alerts" subtitle="Get your PRS alerts in WhatsApp, free. You get the same alerts as Telegram." />
 
     <div class="max-w-2xl space-y-5">
         @if ($link)

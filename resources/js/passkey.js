@@ -84,7 +84,7 @@ export function registerPasskeys(Alpine) {
             // A cancelled automatic prompt is not an error — the form is right there.
             if (!(auto && cancelled)) {
                 this.error = cancelled && !email
-                    ? 'No fingerprint key found. Log in once with your email and password below — next time the fingerprint will work.'
+                    ? 'No fingerprint key found. Log in once with your email and password below. Next time the fingerprint will work.'
                     : messageFrom(result, 'Fingerprint / Face ID login did not work. Use your email and password.');
             }
         },

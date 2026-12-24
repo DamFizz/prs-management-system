@@ -46,7 +46,7 @@ class WhatsAppController extends Controller
 
         $request->user()->whatsappLink()->updateOrCreate([], ['phone' => $number, 'apikey' => $data['apikey'], 'linked_at' => now()]);
 
-        return redirect()->route('whatsapp.show')->with('success', 'WhatsApp connected — check your WhatsApp for the test message.');
+        return redirect()->route('whatsapp.show')->with('success', 'WhatsApp connected. Check your WhatsApp for the test message.');
     }
 
     public function topics(Request $request): RedirectResponse

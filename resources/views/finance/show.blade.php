@@ -1,7 +1,7 @@
 <x-layouts.app title="Payment #{{ $submission->id }}">
     @php($canVerify = auth()->user()->can('payments.verify'))
     @php($lockedByRank = $submission->status !== 'pending' && (int) $submission->verifier_level > auth()->user()->level())
-    <x-page-header :title="$submission->user->name.' — '.$submission->category->name" :back="route('finance.index')" />
+    <x-page-header :title="$submission->user->name.' · '.$submission->category->name" :back="route('finance.index')" />
 
     <div class="grid gap-5 lg:grid-cols-5">
         <div class="card overflow-hidden lg:col-span-3">

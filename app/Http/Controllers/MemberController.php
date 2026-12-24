@@ -85,7 +85,7 @@ class MemberController extends Controller
         AuditLog::record('user_created', 'members', "Created {$member->roleLabel()} account for {$member->name}");
 
         return redirect()->route('members.show', $member)
-            ->with('success', "Account created. Temporary password for {$member->email}: {$temporary} — share it privately; they must change it at first login.");
+            ->with('success', "Account created. Temporary password for {$member->email}: {$temporary}. Share it privately. They must change it at first login.");
     }
 
     public function edit(Request $request, User $member): View
@@ -158,7 +158,7 @@ class MemberController extends Controller
         $member->forceFill(['password' => $temporary, 'must_change_password' => true])->save();
         AuditLog::record('password_reset_by_admin', 'members', "{$request->user()->name} reset the password of {$member->name}");
 
-        return back()->with('success', "Temporary password for {$member->email}: {$temporary} — share it privately; they must change it at first login.");
+        return back()->with('success', "Temporary password for {$member->email}: {$temporary}. Share it privately. They must change it at first login.");
     }
 
     /**

@@ -24,7 +24,7 @@ class NotificationSetting extends Model
         'payment.status_for_payer' => ['label' => 'Your payment was approved / rejected', 'audience' => 'The person who paid', 'defaults' => ['database', 'telegram', 'push'], 'topic' => 'my_payments'],
         'attendance.ponteng' => ['label' => 'Suspected ponteng detected', 'audience' => 'Teachers & MT', 'defaults' => ['database', 'telegram', 'push'], 'topic' => 'attendance'],
         'attendance.session_started' => ['label' => 'Punch card activated', 'audience' => 'Facilitators', 'defaults' => ['database', 'telegram', 'push'], 'topic' => 'punch'],
-        'attendance.roll_call' => ['label' => 'Roll call — confirm your location', 'audience' => 'Clocked-in facilitators', 'defaults' => ['database', 'telegram', 'push'], 'topic' => 'punch'],
+        'attendance.roll_call' => ['label' => 'Roll call: confirm your location', 'audience' => 'Clocked-in facilitators', 'defaults' => ['database', 'telegram', 'push'], 'topic' => 'punch'],
     ];
 
     /**
@@ -35,7 +35,7 @@ class NotificationSetting extends Model
     public const TOPICS = [
         'my_payments' => ['label' => 'My payments', 'hint' => 'When your own payment is approved or rejected', 'permission' => 'payments.submit'],
         'punch' => ['label' => 'Punch card', 'hint' => 'When the punch card opens and roll calls', 'permission' => 'attendance.punch'],
-        'finance' => ['label' => 'Payment verification', 'hint' => 'New receipts to check, reminders and decisions by others — for whoever handles money', 'permission' => 'payments.verify'],
+        'finance' => ['label' => 'Payment verification', 'hint' => 'New receipts to check, reminders and decisions by others, for whoever handles money', 'permission' => 'payments.verify'],
         'attendance' => ['label' => 'Attendance alerts', 'hint' => 'Suspected ponteng', 'permission' => 'attendance.monitor'],
     ];
 

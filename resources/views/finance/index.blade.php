@@ -1,6 +1,6 @@
 <x-layouts.app title="Payment verification">
     @php($canManage = auth()->user()->can('payments.manage'))
-    <x-page-header title="Payment verification" subtitle="Check the receipts people uploaded, then approve or reject them.">
+    <x-page-header title="Payment verification" subtitle="Check each receipt, then approve it or send it back.">
         @if ($canManage)
             <x-slot:actions>
                 <a href="{{ route('finance.export', request()->query()) }}" class="btn-secondary btn-sm"><x-icon name="download" class="size-4" /> Export CSV</a>
@@ -50,35 +50,7 @@
         </form>
     @endif
 
-    {{-- What needs doing, in one glance --}}
-    <div class="mb-4 grid gap-3 sm:grid-cols-2">
-        @if ($totals['pending'] > 0 && $status !== 'pending')
-            <a href="{{ route('finance.index', ['status' => 'pending']) }}" class="card row-link flex items-center gap-3 !bg-amber-50 ring-1 ring-amber-200">
-                <span class="icon-chip bg-amber-100 text-amber-700"><x-icon name="clock" class="size-5" /></span>
-                <span class="min-w-0 flex-1"><span class="block font-semibold text-amber-900">{{ $totals['pending'] }} waiting for you</span><span class="block text-xs text-amber-800">Tap to check them</span></span>
-                <x-icon name="chevron-right" class="size-5 text-amber-700" />
-            </a>
-        @else
-            <div class="card card-body flex items-center gap-3">
-                <span class="icon-chip bg-emerald-50 text-emerald-600"><x-icon name="check" class="size-5" /></span>
-                <span class="min-w-0 flex-1"><span class="block font-semibold text-ink">{{ $totals['pending'] > 0 ? $totals['pending'].' waiting — listed below' : 'All checked' }}</span><span class="block text-xs text-muted">{{ $totals['pending'] > 0 ? 'Tap Review on each one' : 'No receipts waiting right now' }}</span></span>
-            </div>
-        @endif
-        <div class="card card-body flex items-center gap-3">
-            <span class="icon-chip bg-brand-50 text-brand-700"><x-icon name="wallet" class="size-5" /></span>
-            <span class="min-w-0 flex-1"><span class="block text-xs text-muted">Money approved so far</span><span class="block text-xl font-semibold text-ink">RM {{ number_format($totals['collected'], 2) }}</span></span>
-        </div>
-    </div>
-
-    @if ($canManage)
-        <a href="{{ route('finance.categories.index') }}" class="card row-link mb-4 flex items-center gap-3">
-            <span class="icon-chip bg-surface text-ink"><x-icon name="tag" class="size-5" /></span>
-            <span class="min-w-0 flex-1"><span class="block font-semibold text-ink">Set up what people pay for</span><span class="block text-xs text-muted">Add a payment (fee, shirt …), its price and QR, or close one</span></span>
-            <x-icon name="chevron-right" class="size-5 text-muted" />
-        </a>
-    @endif
-
-    <div class="card">
+    <div class="card overflow-hidden">
         <form class="flex flex-col gap-3 border-b border-line p-4">
             {{-- One clear filter: tap a status to see those receipts --}}
             <div class="segmented" role="tablist" aria-label="Show receipts">
@@ -100,49 +72,47 @@
             </div>
         </form>
         @if ($submissions->isEmpty())
-            <x-empty icon="check" title="Nothing here" :text="$status === 'pending' ? 'No payments waiting for verification.' : null" />
+            <x-empty icon="check" :title="$status === 'pending' ? 'All checked' : 'Nothing here'" :text="$status === 'pending' ? 'No receipts are waiting right now.' : 'Try another filter or name.'" />
         @else
-            <div class="table-wrap">
-                <table class="table">
-                    <thead><tr><th>Facilitator</th><th>Category</th><th>Amount</th><th class="hidden sm:table-cell">Submitted</th><th>Status</th><th></th></tr></thead>
-                    <tbody>
-                        @foreach ($submissions as $s)
-                            <tr>
-                                <td><p class="font-medium text-ink">{{ $s->user->name }} @if ($s->isOnline())<x-badge tone="green">Online</x-badge>@endif</p><p class="text-xs text-muted">{{ $s->reference ? 'Ref: '.$s->reference : '' }}</p></td>
-                                <td>{{ $s->category->name }}@if ($s->items)<p class="max-w-56 truncate text-xs text-muted">{{ $s->itemsSummary() }}</p>@endif</td>
-                                <td class="whitespace-nowrap">RM {{ number_format((float) $s->amount, 2) }}</td>
-                                <td class="hidden whitespace-nowrap sm:table-cell">{{ $s->submitted_at->format('j M, g:i A') }}</td>
-                                <td><x-badge :tone="$s->statusTone()">{{ $s->statusLabel() }}</x-badge></td>
-                                <td class="text-right">@if ($s->status === 'pending' && auth()->user()->can('payments.verify'))<a href="{{ route('finance.submissions.show', $s) }}" class="btn-primary btn-sm">Review</a>@else<a href="{{ route('finance.submissions.show', $s) }}" class="btn-ghost btn-sm">View</a>@endif</td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
+            <div class="list">
+                @foreach ($submissions as $s)
+                    @php($review = $s->status === 'pending' && auth()->user()->can('payments.verify'))
+                    <div class="list-row">
+                        <a href="{{ route('finance.submissions.show', $s) }}" class="row-cover" aria-label="{{ $review ? 'Review' : 'View' }} {{ $s->user->name }}, {{ $s->category->name }}"></a>
+                        <x-avatar :name="$s->user->name" />
+                        <div class="min-w-0 flex-1">
+                            <p class="row-title">{{ $s->user->name }}</p>
+                            <p class="row-sub">{{ $s->category->name }}@if ($s->items) · {{ $s->itemsSummary() }}@endif</p>
+                            <p class="row-sub">{{ $s->submitted_at->diffForHumans() }}{{ $s->isOnline() ? ' · paid online' : '' }}{{ $s->reference ? ' · ref '.$s->reference : '' }}</p>
+                        </div>
+                        <div class="flex shrink-0 flex-col items-end gap-1.5">
+                            <p class="text-[15px] font-semibold text-ink tabular-nums">RM {{ number_format((float) $s->amount, 2) }}</p>
+                            @if ($review)
+                                <span class="btn-primary btn-sm pointer-events-none">Review</span>
+                            @else
+                                <x-badge :tone="$s->statusTone()">{{ $s->status === 'pending' ? 'Waiting' : $s->statusLabel() }}</x-badge>
+                            @endif
+                        </div>
+                    </div>
+                @endforeach
             </div>
-            <div class="border-t border-line p-4">{{ $submissions->links() }}</div>
+            @if ($submissions->hasPages()) <div class="border-t border-line p-4">{{ $submissions->links() }}</div> @endif
         @endif
     </div>
 
-    @if ($summary->isNotEmpty())
-        <h2 class="mb-3 mt-8 text-base font-semibold text-ink">Collection summary by category</h2>
-        <div class="card">
-            <div class="table-wrap">
-                <table class="table">
-                    <thead><tr><th>Category</th><th>Approved</th><th>Pending</th><th>Not paid</th><th>Collected</th><th>Expected</th></tr></thead>
-                    <tbody>
-                        @foreach ($summary as $row)
-                            <tr>
-                                <td class="font-medium text-ink">{{ $row['category']->name }} @unless ($row['category']->is_active) <x-badge tone="slate">Closed</x-badge> @endunless</td>
-                                <td>{{ $row['approved'] }}</td>
-                                <td>{{ $row['pending'] }}</td>
-                                <td>{{ $row['unpaid'] }}</td>
-                                <td class="whitespace-nowrap font-medium">RM {{ number_format($row['collected'], 2) }}</td>
-                                <td class="whitespace-nowrap text-muted">{{ $row['expected'] === null ? '—' : 'RM '.number_format($row['expected'], 2) }}</td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
-        </div>
+    @if ($canManage || $summary->isNotEmpty())
+    <h2 class="section-title mb-3 mt-9">Money</h2>
+    <div class="card overflow-hidden">
+        @if ($summary->isNotEmpty())
+            @include('finance.partials.collected', ['rows' => $summary])
+        @endif
+        @if ($canManage)
+            <a href="{{ route('finance.categories.index') }}" class="row-link {{ $summary->isNotEmpty() ? 'border-t border-line' : '' }}">
+                <x-icon name="tag" class="size-5 shrink-0 text-brand-700" />
+                <span class="min-w-0 flex-1"><span class="row-title block">Set up what people pay for</span><span class="row-sub block">Prices, QR codes, open or close a payment</span></span>
+                <x-icon name="chevron-right" class="size-4 text-muted/60" />
+            </a>
+        @endif
+    </div>
     @endif
 </x-layouts.app>
